@@ -26,20 +26,27 @@ from numpy.typing import NDArray
 
 Array = NDArray[np.float64]
 MAX_GOALS = 35  # tail mass below 1e-12 for any rate up to 8
+_INVERSE: Array = 1.0 / np.maximum(np.arange(MAX_GOALS + 1.0), 1.0)
+_TOTAL = np.add.outer(np.arange(MAX_GOALS + 1), np.arange(MAX_GOALS + 1))
 
 
-def poisson_pmf(rate: float, n_max: int = MAX_GOALS) -> Array:
-    """P(N = 0..n_max) from the recurrence p(k) = p(k-1) * rate / k."""
-    p = np.empty(n_max + 1)
-    p[0] = math.exp(-rate)
-    for k in range(1, n_max + 1):
-        p[k] = p[k - 1] * rate / k
-    return p
+def poisson_pmf(rate: float) -> Array:
+    """P(N = 0..MAX_GOALS), as the running product of p(k) / p(k-1) = rate / k."""
+    ratios = rate * _INVERSE
+    ratios[0] = math.exp(-rate)
+    pmf: Array = np.cumprod(ratios).astype(np.float64)
+    return pmf
 
 
 def rho_bounds(lam: float, mu: float) -> tuple[float, float]:
     """The range of rho that keeps all four adjusted cells non-negative."""
     return max(-1.0 / lam, -1.0 / mu), min(1.0 / (lam * mu), 1.0)
+
+
+def goal_volatility(grid: Array) -> float:
+    """Standard deviation of total goals: the "volatility" this project calibrates."""
+    mean = float((grid * _TOTAL).sum())
+    return math.sqrt(float((grid * (_TOTAL - mean) ** 2).sum()))
 
 
 @dataclass(frozen=True)
@@ -77,5 +84,5 @@ class DixonColes:
 
     @property
     def goal_volatility(self) -> float:
-        """Standard deviation of total goals: the "volatility" this project calibrates."""
+        """goal_volatility(self.grid) in closed form."""
         return math.sqrt(self.total_variance)

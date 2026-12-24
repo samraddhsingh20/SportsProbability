@@ -27,6 +27,7 @@ from forecaster.contracts import (
     taker_fee,
 )
 from forecaster.devig import power
+from forecaster.goals import goal_volatility
 from forecaster.odds_api import ApiError, Event, OddsClient
 from forecaster.venues import REFERENCE_BOOK, Offer, Venue
 
@@ -107,16 +108,10 @@ def forecast_record(event: Event, ref: Reference, fit: Calibration, now: datetim
         "lam": round(fit.model.lam, 6),
         "mu": round(fit.model.mu, 6),
         "rho": round(fit.model.rho, 6),
-        "goal_volatility": round(fit.model.goal_volatility, 6),
+        "goal_volatility": round(goal_volatility(fit.grid), 6),
         "draw_residual": round(fit.draw_residual, 6),
-        # Quoted outcomes keep the market's own probability. The model prices the rest.
-        "fair": {
-            name: round(value, 6)
-            for name, value in {
-                **fair_values(fit.model),
-                **dict(zip(("home", "draw", "away"), ref.p_1x2, strict=True)),
-            }.items()
-        },
+        "refined": fit.refined,
+        "fair": {name: round(value, 6) for name, value in fair_values(fit.grid).items()},
     }
 
 
@@ -160,11 +155,11 @@ class Pipeline:
         self.ledger.append(record)
         log.info(
             "%s v %s: lam=%.2f mu=%.2f goal vol=%.2f (%s)",
-            event.home, event.away, fit.model.lam, fit.model.mu, fit.model.goal_volatility,
+            event.home, event.away, fit.model.lam, fit.model.mu, goal_volatility(fit.grid),
             ref.source,
         )  # fmt: skip
         # Trading a consensus against its own members would be circular, so require Pinnacle.
-        if trading and ref.source == REFERENCE_BOOK:
+        if trading and ref.source == REFERENCE_BOOK and fit.refined:
             self._trade(event, record["fair"], now)
 
     def _trade(self, event: Event, fair: dict[str, float], now: datetime) -> None:

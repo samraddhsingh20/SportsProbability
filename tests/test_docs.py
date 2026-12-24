@@ -6,11 +6,13 @@ from pathlib import Path
 import pytest
 
 from forecaster.calibrate import HISTORICAL_RHO
+from forecaster.refine import FITTED_SHAPE
 
 ROOT = Path(__file__).parents[1]
 README = (ROOT / "README.md").read_text()
 RESULTS = " ".join((ROOT / "docs/RESULTS.md").read_text().split())
 R = json.loads((ROOT / "docs/results.json").read_text())
+RESEARCH = json.loads((ROOT / "docs/research.json").read_text())
 DEVIG, RHO, DRAWS = R["devig_all_seasons"], R["rho_train"], R["draws_test"]
 
 
@@ -18,26 +20,66 @@ def pct(value, digits=1):
     return f"{100 * value:.{digits}f}%"
 
 
-def test_live_rho_is_the_fitted_one():
-    assert pytest.approx(round(RHO["rho"], 2)) == HISTORICAL_RHO
+def test_live_parameters_are_the_fitted_ones():
+    assert round(RESEARCH["rho"]["value"], 2) == HISTORICAL_RHO
+    shape = tuple(round(v, 3) for v in RESEARCH["shape"]["value"])
+    assert shape == (FITTED_SHAPE.dispersion, FITTED_SHAPE.zeros)
+
+
+def interval(gain, scale=1.0, digits=4, template="({} to {})"):
+    return template.format(*(f"{scale * v:.{digits}f}" for v in gain["ci95"]))
 
 
 def expected_in_readme():
-    pin, bet = DEVIG["pinnacle"], DEVIG["bet365"]
-    low, high = DRAWS["log_loss_gain"]["ci95"]
-    sheet = R["contracts_test"]["home_clean_sheet"]
-    yield f"{pin['matches']:,} matches"
-    for book in (pin, bet):
-        slope = book["multiplicative"]
-        yield f"{slope['bias_slope']:.3f} ± {slope['bias_slope_se']:.3f}"
-    yield f"{pin['power']['bias_slope']:.3f} and {bet['power']['bias_slope']:.3f}"
-    yield (
-        f"Actual {pct(DRAWS['actual_draw_rate'])}, independent Poisson "
-        f"{pct(DRAWS['independent_poisson'])}, Dixon-Coles {pct(DRAWS['dixon_coles'])}"
-    )
-    yield f"{DRAWS['log_loss_gain']['mean']:.4f} (95% CI {low:.4f} to {high:.4f})"
-    yield f"predicted at {pct(sheet['predicted'])}"
-    yield f"{pct(sheet['actual'])} of the time"
+    counts, hold = RESEARCH["matches"], RESEARCH["holdout"]
+    yield f"{sum(counts.values()):,} matches"
+    yield f"{counts['train']:,} matches"
+    yield f"{counts['validation']:,}"
+    yield f"holdout of {counts['holdout']:,} matches"
+    for name in ("multiplicative", "power"):
+        m = hold["devig"][name]
+        yield f"{m['bias_slope']:.3f} ± {m['bias_slope_se']:.3f}"
+    gain = hold["devig"]["power"]["gain_over_multiplicative"]
+    yield f"{gain['mean']:.4f} (95% CI {gain['ci95'][0]:.4f} to {gain['ci95'][1]:.4f})"
+    gain = RESEARCH["train"]["devig"]["power"]["gain_over_multiplicative"]
+    yield f"{gain['mean']:.4f} {interval(gain)}"
+    goals = hold["goals"]
+    draw = goals["poisson"]["gain_over_dixon_coles"]["draw"]
+    yield f"{-draw['mean']:.4f} ({-draw['ci95'][1]:.4f} to {-draw['ci95'][0]:.4f})"
+    gain = goals["refined"]["gain_over_dixon_coles"]["exact_score"]
+    yield f"{gain['mean']:.4f} {interval(gain)}"
+    trade = hold["strategy"]["0.02"]
+    low, high = trade["ci95"]
+    yield f"{trade['trades']} trades returned +{pct(trade['return_on_cost'])} on cost"
+    yield f"{pct(low)} to +{pct(high)}"
+    yield f"{-100 * goals['refined']['mean_error']['btts']:.1f} points too low"
+    yield f"error of {-100 * goals['dixon_coles']['mean_error']['btts']:.1f} points"
+
+
+def expected_in_large_study():
+    for name in ("shin", "odds_ratio", "additive", "power", "multiplicative"):
+        for part in ("train", "holdout"):
+            m = RESEARCH[part]["devig"][name]
+            yield f"{m['bias_slope']:.3f} ± {m['bias_slope_se']:.3f}"
+            if name != "multiplicative":
+                g = m["gain_over_multiplicative"]
+                yield f"{1e4 * g['mean']:.1f} {interval(g, 1e4, 1, '[{}, {}]')}"
+    for part in ("validation", "holdout"):
+        gains = RESEARCH[part]["goals"]["refined"]["gain_over_dixon_coles"]
+        for g in gains.values():
+            yield f"{1e4 * g['mean']:.1f} {interval(g, 1e4, 1, '[{}, {}]')}".replace(
+                "-0.0 [", "0.0 ["
+            )
+    for part in ("train", "validation", "holdout"):
+        for edge in ("0.01", "0.02", "0.03"):
+            t = RESEARCH[part]["strategy"][edge]
+            low, high = (f"{100 * v:.1f}" for v in t["ci95"])
+            yield f"{100 * t['return_on_cost']:+.1f}% [{low}, {high}]"
+    yield f"rho = {RESEARCH['rho']['value']:.3f} ± {RESEARCH['rho']['standard_error']:.3f}"
+    names = ("dispersion", "zeros")
+    shape = RESEARCH["shape"]
+    for name, value, error in zip(names, shape["value"], shape["standard_error"], strict=True):
+        yield f"{name} = {value:.3f} ± {error:.3f}"
 
 
 def expected_in_results():
@@ -82,7 +124,7 @@ def test_readme_number(text):
     assert text in README
 
 
-@pytest.mark.parametrize("text", expected_in_results())
+@pytest.mark.parametrize("text", [*expected_in_results(), *expected_in_large_study()])
 def test_results_number(text):
     assert text in RESULTS
 

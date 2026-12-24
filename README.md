@@ -8,7 +8,8 @@ their fair value, on paper or on Kalshi's demo exchange. **It never uses real mo
 ```
 The Odds API ──► devig.py ──────► calibrate.py ─────► contracts.py ─────► venues.py ──► ledger
  (REST)          power method     Brent, twice        fair value, edge,    paper or      (JSONL on a
-                 per market       + Dixon-Coles rho   Kelly, risk limits   Kalshi demo    git branch)
+                 per market       + Dixon-Coles       Kelly, risk limits   Kalshi demo    git branch)
+                                  + refine.py
 ```
 
 ## Try it
@@ -32,7 +33,9 @@ THE_ODDS_API_KEY=... forecaster run                      # one live pass, paper 
    It is dynamic in the sense that it is solved again for every match on every run.
 3. **Correct the draw.** Independent Poisson scores produce too few draws. The Dixon-Coles
    matrix reweights 0-0, 1-0, 0-1 and 1-1 with one parameter, rho. A negative rho adds draws.
-4. **Price and trade.** Every contract is a sum over the same scoreline grid, so prices can't
+4. **Refine the grid.** A fitted shape correction and a minimum-entropy adjustment make the grid
+   reprice the home, draw, away and under quotes exactly, moving it as little as possible.
+5. **Price and trade.** Every contract is a sum over the same scoreline grid, so prices can't
    contradict each other. A trade needs a price at least 2 cents below fair value after fees.
 
 The calibration is triangular. The Dixon-Coles adjustment cancels along every row and column
@@ -43,17 +46,21 @@ checks every identity.
 
 ## Measured results
 
-Closing odds and results for five European leagues, 2019/20 to 2024/25 (10,707 matches). Rho
-was fitted on the first four seasons and tested on the last two. Details, including the
-negative results, are in [docs/RESULTS.md](docs/RESULTS.md). How each number was measured, with the
-command, data and machine, is in [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md).
+22 leagues, July 2005 to September 2026, 156,491 matches. Settings were fitted on 118,148 matches
+before July 2021 and compared on the next 30,055. The table shows a **holdout of 8,288 matches from
+July 2025 onwards**, read once, after the settings were committed.
 
-| Question | Result |
+| Question | Result on the holdout |
 |---|---|
-| Is there a favourite-longshot bias to remove? | Yes, small. Calibration slope 1.044 ± 0.023 (Pinnacle), 1.059 ± 0.023 (Bet365), where 1 is unbiased |
-| Does the power method remove it? | Slope becomes 1.002 and 0.980, both consistent with 1. The log-loss gain is too small to be significant |
-| Does Dixon-Coles help with draws, out of sample? | Yes. Actual 25.9%, independent Poisson 22.9%, Dixon-Coles 24.2%. Log loss improves by 0.0017 (95% CI 0.0007 to 0.0028) |
-| Does the trading rule make money? | Not shown. At a 2-cent edge there were no trades against Bet365 in two seasons, and no significant profit against the best price in the market |
+| Is there a favourite-longshot bias to remove? | Yes. Calibration slope 1.094 ± 0.030, where 1 is unbiased |
+| Does the power method remove it? | Slope becomes 0.996 ± 0.028. Log loss improves by 0.0007 (95% CI -0.0000 to 0.0015); on the 118,148 older matches by 0.0006 (0.0004 to 0.0008) |
+| Does Dixon-Coles help with draws? | Yes. Log loss of the draw improves by 0.0012 (0.0006 to 0.0018) over independent Poisson |
+| Does the refined grid beat Dixon-Coles? | Yes. Log loss of the exact score improves by 0.0031 (0.0019 to 0.0043) |
+| Does the trading rule make money? | Not established. 273 trades returned +10.4% on cost, 95% CI -0.1% to +21.0%, at best-in-market prices that no single account could always get |
+
+These are real but small effects. All results, including what failed, are in
+[docs/RESULTS.md](docs/RESULTS.md). How each number was measured, with the command, data and
+machine, is in [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md).
 
 ## Operation
 
@@ -72,9 +79,8 @@ command, data and machine, is in [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md).
 
 - The model is fitted to market prices, so it can't beat the market it is fitted to. A trade
   needs a second, slower price. Trades compare Pinnacle's margin-free price with other venues.
-- Low scores by one team are mispriced: home clean sheets were predicted at 31.6% and happened
-  28.2% of the time in the test seasons. Rho can't fix this, because it leaves each team's own
-  goal distribution unchanged.
+- "Both teams score" is still priced 1.2 points too low on the holdout, although the refined grid
+  halves the Dixon-Coles error of 2.3 points.
 - The Kalshi client is tested against a fake server built from Kalshi's documentation. It has
   not yet been run against the real demo exchange. Only the Premier League is mapped.
 
