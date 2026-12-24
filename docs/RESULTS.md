@@ -1,9 +1,80 @@
 # Results
 
-Reproduce with `scripts/fetch_data.sh` and
-`python -m forecaster.evaluate data --out docs/results.json`. The
-numbers below are copied from [results.json](results.json), and
-[MEASUREMENTS.md](MEASUREMENTS.md) says how each was measured.
+Two studies. The **large study** chooses and tests the live settings on average odds from 22
+leagues. The **closing-odds study** looks at Pinnacle and Bet365 separately in five leagues.
+[MEASUREMENTS.md](MEASUREMENTS.md) says how each number was measured.
+
+# Large study
+
+`python -m forecaster.research Matches.csv --holdout --out docs/research.json`
+
+| Split | Dates | Matches | Used for |
+|---|---|---|---|
+| Train | July 2005 to June 2021 | 118,148 | Fitting rho and the grid shape |
+| Validation | July 2021 to June 2025 | 30,055 | Choosing between variants |
+| Holdout | July 2025 to September 2026 | 8,288 | One final check, after the settings were committed |
+
+**Variants tried.** Six ways to remove the margin (five below, plus a fitted logistic correction)
+and eight goals models (Poisson, Dixon-Coles, entropic calibration, and entropic calibration with
+five different shape corrections). The fitted logistic correction did slightly better than the power
+method on validation, but it needs three fitted parameters. The power method was kept.
+
+## Margin removal
+
+Gain is the improvement in log loss over multiplicative normalisation, times 10,000.
+
+| Method | Train slope | Train gain | Holdout slope | Holdout gain |
+|---|---|---|---|---|
+| Multiplicative | 1.081 ± 0.008 | | 1.094 ± 0.030 | |
+| **Power** | 0.994 ± 0.008 | 5.7 [3.9, 7.5] | 0.996 ± 0.028 | 7.2 [-0.3, 14.8] |
+| Shin | 1.020 ± 0.008 | 4.7 [3.5, 6.0] | 1.026 ± 0.028 | 7.3 [2.3, 12.3] |
+| Odds ratio | 1.027 ± 0.008 | 4.9 [3.8, 6.0] | 1.032 ± 0.029 | 5.5 [0.8, 10.3] |
+| Additive | 0.999 ± 0.008 | 5.0 [3.2, 6.8] | 1.003 ± 0.028 | 8.7 [2.0, 15.5] |
+
+The bias is real: ten standard errors on the training data. The power method removes it there and on
+the holdout. On validation some was left (slope 1.036 ± 0.015). The power method isn't clearly
+better than Shin's or the additive method.
+
+## Goals models
+
+Fitted on train: rho = -0.050 ± 0.004, dispersion = -0.041 ± 0.005, zeros = -0.049 ± 0.010.
+Gain in log loss over plain Dixon-Coles, times 10,000, with 95% intervals:
+
+| Contract | Poisson, holdout | Refined, validation | Refined, holdout |
+|---|---|---|---|
+| Exact score | -7.9 [-15.9, -0.2] | 14.9 [9.0, 21.0] | **31.3 [19.3, 43.4]** |
+| Draw | -11.6 [-17.6, -6.1] | 3.3 [1.5, 5.1] | 0.8 [-4.6, 6.3] |
+| Both teams score | -5.8 [-8.1, -3.4] | 3.7 [1.0, 6.4] | **7.7 [2.7, 12.7]** |
+| Home clean sheet | 0.0 | 1.5 [-0.7, 3.4] | **6.0 [2.4, 9.8]** |
+| Away clean sheet | 0.0 | 2.2 [0.3, 4.2] | 2.8 [-0.7, 6.2] |
+| Under 1.5 | -2.1 [-4.8, 0.5] | -0.4 [-1.3, 0.4] | -0.3 [-1.9, 1.3] |
+| Under 3.5 | 0.0 | -0.6 [-2.6, 1.4] | 0.0 [-4.3, 3.9] |
+
+The refined grid helps most where Dixon-Coles was worst. It doesn't improve the 1.5 and 3.5 goal
+lines, and its gain on the draw didn't repeat on the holdout. "Both teams score" is priced 1.2
+points too low on the holdout, against 2.3 for Dixon-Coles.
+
+## Trading rule
+
+Buy home, draw or away at the best price in the market when that costs less than the fair value of
+the *average* price by at least the minimum edge. The live threshold, 2 cents, was set before this
+study.
+
+| Minimum edge | Train | Validation | Holdout |
+|---|---|---|---|
+| 1 cent | +0.7% [-0.3, 1.7] | +2.6% [-1.3, 6.4] | +5.0% [-0.7, 11.1] |
+| **2 cents** | +2.8% [1.1, 4.5] | +5.1% [-5.7, 15.2] | +10.4% [-0.1, 21.0] |
+| 3 cents | +4.5% [1.7, 7.5] | -2.2% [-22.5, 18.0] | +25.7% [8.8, 43.3] |
+
+The sign is consistent at 2 cents, but only the training result is significant. The 3-cent holdout
+figure rests on 99 trades and reverses on validation, so it shouldn't be quoted alone. Every row
+assumes the highest price of many bookmakers was available, without limits or errors. Real
+returns would be lower. **This is not evidence of a tradable profit.**
+
+# Closing-odds study
+
+`scripts/fetch_data.sh`, then `python -m forecaster.evaluate data --out docs/results.json`. This
+study uses plain Dixon-Coles, with rho fitted on its own training seasons.
 
 ## Data
 
@@ -51,7 +122,7 @@ On 3,466 test matches:
 | Market | 24.7% | 0.56378 |
 
 Dixon-Coles closes about 40% of the gap to the actual rate. The market's own draw price is
-still better, so the live system uses the market price for home, draw and away.
+still better, so the live system reprices the market draw exactly (see the refined grid above).
 
 Market-implied goal volatility ranged from 1.46 to 1.92 goals (5th to 95th percentile), with a
 median of 1.68.
@@ -67,8 +138,7 @@ median of 1.68.
 | Away clean sheet | 23.5% | 22.6% | -1.3 |
 
 The totals are well calibrated. "Both teams score" and "home clean sheet" are not: the model
-expects home teams to concede nothing too often. The system records these forecasts and does
-not trade them.
+expects home teams to concede nothing too often. This is what the refined grid was built to fix.
 
 ## 4. The trading rule
 
