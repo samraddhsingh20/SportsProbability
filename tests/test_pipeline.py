@@ -133,6 +133,14 @@ def test_without_a_totals_price_only_the_match_result_is_priced(tmp_path):
     assert set(forecast["fair"]) == {"home", "draw", "away"}
 
 
+def test_a_very_one_sided_match_without_a_total_is_skipped(tmp_path):
+    """Inter v Kairat, 5 November 2025: no placeholder total allows a 95% favourite."""
+    one = match([book("polymarket", (1.047, 27.8, 71.4))])
+    one["bookmakers"][0]["markets"] = one["bookmakers"][0]["markets"][:1]
+    pipeline, ledger = build(tmp_path, [one])
+    assert pipeline.run(NOW) == 0 and ledger.of("forecast") == []
+
+
 @pytest.mark.parametrize("h2h", [(2.4, 4.4, 4.8), (1.6, 3.0, 3.2)])
 def test_prices_that_do_not_belong_together_are_ignored(tmp_path, h2h):
     """Implied probabilities far from a sum of one mean that one of the three is stale."""

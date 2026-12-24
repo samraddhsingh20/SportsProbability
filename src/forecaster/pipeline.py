@@ -218,7 +218,13 @@ class Pipeline:
         # Without a price for total goals the grid still reproduces home, draw and away exactly,
         # so those three can be traded. The rest would only be a guess at the total.
         p_under = AVERAGE_UNDER if ref.p_under is None else ref.p_under
-        fit = self._fit(ref.p_1x2, p_under, ref.line)
+        try:
+            fit = self._fit(ref.p_1x2, p_under, ref.line)
+        except CalibrationError:
+            if ref.p_under is not None:
+                raise
+            log.warning("%s v %s: too one-sided to price without a total", event.home, event.away)
+            return []
         record = forecast_record(event, ref, fit, now)
         last = self.ledger.unscored.get(event.id)
         if last is None or last["fair"] != record["fair"]:

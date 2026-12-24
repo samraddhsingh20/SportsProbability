@@ -34,7 +34,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from forecaster.calibrate import calibrate
+from forecaster.calibrate import CalibrationError, calibrate
 from forecaster.cli import EXCHANGE
 from forecaster.contracts import fair_values, fee, settles_yes
 from forecaster.devig import power
@@ -347,7 +347,10 @@ def polymarket_closing(recording: Recording) -> dict[str, dict[str, float]]:
         ref = reference_probabilities(replace(event, books={"polymarket": book}), now, LOOKBACK)
         if ref is not None:
             p_under = AVERAGE_UNDER if ref.p_under is None else ref.p_under
-            values = fair_values(calibrate(ref.p_1x2, p_under, ref.line).grid)
+            try:
+                values = fair_values(calibrate(ref.p_1x2, p_under, ref.line).grid)
+            except CalibrationError:  # the pipeline skips such a match too
+                continue
             closing[event.id] = {
                 c: v for c, v in values.items() if ref.p_under is not None or c in MATCH_RESULT
             }
