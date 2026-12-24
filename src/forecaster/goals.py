@@ -34,7 +34,8 @@ def poisson_pmf(rate: float) -> Array:
     """P(N = 0..MAX_GOALS), as the running product of p(k) / p(k-1) = rate / k."""
     ratios = rate * _INVERSE
     ratios[0] = math.exp(-rate)
-    return np.cumprod(ratios)
+    pmf: Array = np.cumprod(ratios).astype(np.float64)
+    return pmf
 
 
 def rho_bounds(lam: float, mu: float) -> tuple[float, float]:
