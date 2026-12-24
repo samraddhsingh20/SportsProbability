@@ -11,7 +11,7 @@ Three studies. The **replay** runs the whole trading system over recorded exchan
 
 The same `Pipeline` class that would trade is driven through August 2025 to January 2026: 998
 matches in five leagues, 4,856 Kalshi markets and 3,269,771 recorded trades. It reconciles, forecasts,
-sends limit orders on both sides of every market, tracks fills, enforces limits and settles.
+sends limit orders, tracks fills, enforces limits and settles.
 Wherever Kalshi had recorded a result, it agreed with the final score.
 
 **Choosing the rule.** Nine combinations of minimum edge and order lifetime were run on August to
@@ -37,6 +37,13 @@ the same small loss in both periods. The orders that were filled are the ones wh
 then moved against us, by 2.5 cents on average in the test months. Unfilled orders moved
 0.5 cents in our favour. That is adverse selection: an old price gets hit mostly when it has
 become wrong. A 1 cent edge does not cover it.
+
+**What the limits left out.** Orders are placed match by match and contract by contract until a limit is
+reached. On busy days the cap per run was used up before the last matches, so only 270 of
+366 test matches got any order. Within a match the cap was used up by the results and the totals, so
+"both teams score" got only 3 of 2,902 orders. **The replay therefore says almost nothing about
+trading that contract**, which is the one the refined grid improved most. This was noticed after the test
+months had been read, so the order of placement was left as it was.
 
 **How realistic the fills are.** The recording has trades but no order book. An order fills only when a
 later trade proves someone would have sold at our price, after one minute, for at most half of

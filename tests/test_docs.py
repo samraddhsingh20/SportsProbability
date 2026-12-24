@@ -110,6 +110,8 @@ def expected_in_replay():
         low, high = (f"{100 * v:.1f}" for v in part["all"]["ci95"])
         yield f"{100 * part['all']['return_on_cost']:+.1f}% [{low}, {high}]"
     yield f"| {pct(dev['max_drawdown_share'])} | {pct(test['max_drawdown_share'])} |"
+    yield f"only {test['matches_with_orders']} of {test['forecasts']} test matches got any order"
+    yield f"got only {test['orders_by_contract']['btts']} of {test['orders_sent']:,} orders"
     closing = [part["at_closing_odds"] for part in (dev, test)]
     yield " | ".join(f"{100 * c['expected_return']:+.1f}%" for c in closing)
     yield f"by {-100 * closing[1]['move_if_filled']:.1f} cents"

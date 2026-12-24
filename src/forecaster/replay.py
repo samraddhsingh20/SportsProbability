@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
@@ -388,7 +389,9 @@ def summary(
         "label": "replay on recorded prices, not live trading",
         "forecasts": len(ledger.of("forecast")),
         "runs": len(ledger.of("run")),
+        "matches_with_orders": len({o["event_id"] for o in orders}),
         "orders_sent": len(orders),
+        "orders_by_contract": dict(Counter(o["contract"] for o in orders).most_common()),
         "orders_filled": len(paid),
         "fully_filled": sum(o["filled"] == o["count"] for o, _ in paid),
         "filled_but_unsettled": unpaid,
