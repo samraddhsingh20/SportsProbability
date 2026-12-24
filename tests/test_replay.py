@@ -139,6 +139,11 @@ def test_feed_never_sees_the_future(tmp_path):
     assert len(seen) == 2  # an unchanged forecast isn't written again
 
 
+def test_a_match_that_started_before_its_recorded_kickoff_is_dropped(tmp_path):
+    assert recording(tmp_path, [], moves=[(1.5, 0.60)]).events["soccer_epl"]
+    assert recording(tmp_path, [], moves=[(1.5, 0.90)]).events["soccer_epl"] == []
+
+
 def test_disagreeing_result_is_refused(tmp_path):
     with pytest.raises(ValueError, match="disagree"):
         recording(tmp_path, [], result=0.0)

@@ -262,7 +262,7 @@ class Pipeline:
         """
         prices = {c.key: c.limit for c in wanted}
         kept = set()
-        cancelled = False
+        cancelled = failures = 0
         for order in self.ledger.open_orders():
             key = (order["event_id"], order["contract"], order["side"])
             lives_on = (
@@ -272,12 +272,16 @@ class Pipeline:
             if order["status"] != "resting" or (prices.get(key) == order["limit"] and lives_on):
                 kept.add(key)
             else:
-                self.venue.cancel(order["venue_id"])
-                cancelled = True
+                try:
+                    self.venue.cancel(order["venue_id"])
+                    cancelled += 1
+                except ApiError as error:  # it may still fill, so don't quote next to it
+                    log.error("%s", error)
+                    kept.add(key)
+                    failures += 1
         if cancelled and (issues := self.reconcile(now)):
-            return len(issues)
+            return failures + len(issues)
         exposure = Exposure(self.ledger.unsettled(), self.venue.fee_rate)
-        failures = 0
         for candidate in sorted(wanted, key=lambda c: (-round(c.edge, 6), c.event.commence)):
             if candidate.key not in kept:
                 failures += not self._order(candidate, exposure, now)

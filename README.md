@@ -6,7 +6,7 @@ trading system for the Kalshi exchange sits on top: limit orders, fills, reconci
 limits, a kill switch and monitoring, run as a scheduled serverless job on GitHub Actions.
 
 **It has never traded real money.** It trades on paper by default, and has been
-[replayed over 3.3 million recorded Kalshi trades](docs/RESULTS.md#replay-on-recorded-exchange-prices).
+[replayed over 4.5 million recorded trades from two exchanges](docs/RESULTS.md#replay-on-recorded-exchange-prices).
 Real-money mode is locked, and [not open to users in India](docs/LIVE_TRADING.md).
 
 ```
@@ -46,7 +46,8 @@ forecaster halt --reason "..."                           # kill switch
    reprice the home, draw, away and under quotes exactly, moving it as little as possible.
 5. **Price and trade.** Every contract is a sum over the same scoreline grid, so prices can't
    contradict each other. On paper, a trade needs a bookmaker price at least 2 cents below fair
-   value. On the exchange, it bids the highest whole cent that leaves a 1 cent edge after fees.
+   value. On the exchange, fair value comes from Polymarket's live price, and the system bids on Kalshi at
+   the highest whole cent that leaves half a cent after fees. Orders are repriced every 15 minutes.
 
 The calibration is triangular. The Dixon-Coles adjustment cancels along every row and column
 of the grid, so rho changes neither the under-2.5 probability nor `P(home) - P(away)`. That is
@@ -66,7 +67,8 @@ July 2025 onwards**, read once, after the settings were committed.
 | Does the power method remove it? | Slope becomes 0.996 ± 0.028. Log loss improves by 0.0007 (95% CI -0.0000 to 0.0015); on the 118,148 older matches by 0.0006 (0.0004 to 0.0008) |
 | Does Dixon-Coles help with draws? | Yes. Log loss of the draw improves by 0.0012 (0.0006 to 0.0018) over independent Poisson |
 | Does the refined grid beat Dixon-Coles? | Yes. Log loss of the exact score improves by 0.0031 (0.0019 to 0.0043) |
-| Does the trading system make money? | **No.** In the replay it lost 9.1% of cost in the test months, 95% CI -19.8% to +2.0%, because its orders fill mostly when their price is out of date |
+| Does the trading system find an edge? | A small one. On 1,278 unseen matches its orders were filled 0.4% below the closing price, 95% CI 0.1% to 0.6% |
+| Does it make money? | **Not shown.** At final scores the same test returned -0.5% on cost, 95% CI -4.1% to +3.2% |
 | Is there a hint of an edge between bookmakers? | Not established. 273 trades returned +10.4% on cost, 95% CI -0.1% to +21.0%, at best-in-market prices that no single account could always get |
 
 These are real but small effects. All results, including what failed, are in
@@ -82,12 +84,15 @@ pending ──► resting ──► done        `pending` is written to the ledg
    └──► rejected ◄┘
 ```
 
-- **No double orders.** An order's id is a hash of the venue, match, contract, side and date. A rerun
+- **No double orders.** An order's id is a hash of the venue, match, contract, side and time slot. A rerun
   sends the same id, and the exchange refuses it. Only GET requests are retried automatically.
 - **Reconciliation.** Every run starts by comparing its ledger with the exchange's orders and
   positions. Any difference it can't explain halts trading.
+- **Requoting.** An order stays while its price is right. It is cancelled when fair value moves or its
+  source goes quiet, and it expires by itself after two hours if the schedule stops.
 - **Limits.** Quarter Kelly, with caps per order, match, run and account, a daily loss limit and a
-  20% drawdown limit. An edge above 15 cents is treated as bad data.
+  20% drawdown limit. A match counts with the most that any one final score could lose. The best
+  edges are served first. An edge above 15 cents is treated as bad data.
 - **Kill switch.** `forecaster halt` cancels resting orders and stops trading until `resume`. A
   drawdown or a failed reconciliation pulls it automatically. The repository variable
   `TRADING_HALTED=true` does the same from GitHub.
@@ -101,12 +106,13 @@ pending ──► resting ──► done        `pending` is written to the ledg
 ## Limitations
 
 - The model is fitted to market prices, so it can't beat the market it is fitted to. A trade
-  needs a second, slower price. Trades compare Pinnacle's margin-free price with other venues.
+  needs a second, slower price. The exchange rule compares Polymarket with Kalshi.
 - "Both teams score" is still priced 1.2 points too low on the holdout, although the refined grid
   halves the Dixon-Coles error of 2.3 points.
 - The Kalshi client is tested against a fake exchange built from Kalshi's documentation. It has
   not yet been run against the real demo exchange.
-- One pass a day is too slow for a market maker. The replay shows what that costs.
+- The scheduled job on GitHub makes one paper pass a day. The exchange rule needs one every 15 minutes, on
+  a scheduler that starts on time. The replay shows that the edge is gone with daily quotes.
 
 ## History
 

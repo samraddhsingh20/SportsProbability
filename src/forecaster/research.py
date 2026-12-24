@@ -20,6 +20,7 @@ import pandas as pd
 from numpy.typing import NDArray
 from scipy.optimize import minimize, minimize_scalar
 from scipy.special import expit, gammaln, logit, logsumexp
+from scipy.stats import chi2
 
 from forecaster.evaluate import bootstrap_ci, logistic_slope
 from forecaster.refine import Shape, refine
@@ -217,6 +218,25 @@ def devig_report(data: pd.DataFrame) -> dict[str, Any]:
     return report
 
 
+def season_report(data: pd.DataFrame) -> dict[str, Any]:
+    """The power method's bias slope season by season. Does it vary more than chance explains?"""
+    first_year = data["MatchDate"].dt.year - (data["MatchDate"].dt.month < 7)
+    seasons = {
+        str(year): devig_report(part)["power"] for year, part in data.groupby(first_year.to_numpy())
+    }
+    slopes = np.array([s["bias_slope"] for s in seasons.values()])
+    weights = np.array([s["bias_slope_se"] for s in seasons.values()]) ** -2.0
+    pooled = float((slopes * weights).sum() / weights.sum())
+    spread = float((weights * (slopes - pooled) ** 2).sum())
+    return {
+        "slopes": {year: [s["bias_slope"], s["bias_slope_se"]] for year, s in seasons.items()},
+        "pooled": pooled,
+        "pooled_se": float(weights.sum() ** -0.5),
+        "chi2": spread,
+        "p_value": float(chi2.sf(spread, len(slopes) - 1)),
+    }
+
+
 def leftover_report(train: pd.DataFrame, validation: pd.DataFrame) -> dict[str, Any]:
     """Can anything fitted to results improve on the power method?
 
@@ -307,6 +327,7 @@ def run(path: Path, holdout: bool) -> dict[str, Any]:
         "rho": {"value": rho, "standard_error": rho_error},
         "shape": {"value": astuple(shape), "standard_error": shape_error},
         "leftover_bias": leftover_report(train, validation),
+        "bias_by_season": season_report(pd.concat([train, validation])),
     }
     names = {"train": train, "validation": validation}
     if holdout:

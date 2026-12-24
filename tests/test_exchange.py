@@ -364,6 +364,16 @@ def test_order_is_replaced_when_the_price_moves(exchange, ledger):
         assert edge(o["fair"], o["limit"], FEE) >= EXCHANGE.limits.min_edge - 1e-9
 
 
+def test_failed_cancel_is_counted_and_not_quoted_over(exchange, ledger):
+    build(exchange, ledger).run(NOW)
+    first = set(ledger.orders)
+    exchange.fault = lambda r: "lose the answer" if r.method == "DELETE" else None
+    later = NOW + EXCHANGE.order_lifetime - STEP
+    assert build(exchange, ledger, fixture(now=later)).run(later) == 6
+    assert set(ledger.orders) == first
+    assert ledger.of("run")[-1]["failures"] == 6
+
+
 def test_orders_are_pulled_when_the_reference_goes_quiet(exchange, ledger):
     build(exchange, ledger).run(NOW)
     later = NOW + timedelta(minutes=45)

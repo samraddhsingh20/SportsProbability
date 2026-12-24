@@ -42,6 +42,11 @@ rules.
    `GET /portfolio/orders` states the cost of a NO order, which the documentation leaves unclear.
 2. Use an account that nothing else trades on. Reconciliation treats an unknown position as an
    error and halts.
-3. Have evidence of a profit. **There is none**: the replay lost money.
-4. Run more often than once a day. The replay shows that resting orders on an old price lose to
-   people with a newer one.
+3. Have evidence of a profit. **There is none yet.** In the replay the orders beat the closing price
+   by less than half a percent on unseen matches, and lost a little at final scores.
+4. Use a scheduler that starts on time. The edge needs a run every 15 minutes. GitHub started this
+   repository's scheduled jobs hours late in summer 2026, so a cloud function on a timer would be needed.
+5. Pay for the price feed. A run costs 4 requests' worth of quota per league, so five leagues every 15
+   minutes use about 58,000 a month. The free plan has 500.
+6. Measure how old Polymarket's price is when it arrives through The Odds API. The replay assumes one
+   minute.

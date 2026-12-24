@@ -110,4 +110,6 @@ def test_research_only_reads_the_holdout_when_asked(tmp_path, monkeypatch):
     assert "holdout" not in research.run(path, holdout=False)
     report = research.run(path, holdout=True)
     assert report["matches"]["holdout"] > 0
+    seasons = report["bias_by_season"]
+    assert "2025" not in seasons["slopes"] and 0.0 <= seasons["p_value"] <= 1.0
     assert "exact_score" in report["holdout"]["goals"]["refined"]["log_loss"]

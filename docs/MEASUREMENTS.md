@@ -6,27 +6,34 @@ machine.
 
 ## Replay on recorded exchange prices
 
-**Commands:** `python scripts/fetch_exchange.py` (downloads 5.7 GB, keeps 26 MB), then
-`python -m forecaster.replay` (about 20 seconds) and `python -m forecaster.replay --test`.
+**Commands:** `python scripts/fetch_exchange.py` (reads up to about 14 GB, keeps 370 MB),
+`python scripts/pair_exchanges.py` (7 seconds), then `python -m forecaster.replay development` (3 minutes
+on 4 cores), `... test` (2 minutes) and `... retest` (1 minute).
 
-**Data:** every public Kalshi trade from the
+**Data:** Kalshi trades from the
 [kalshi-trades](https://huggingface.co/datasets/TrevorJS/kalshi-trades) set (CC-BY-4.0, revision
-`5c622baf`), filtered to five leagues, and the 2025/26 files of football-data.co.uk, read from a
-public mirror. The recording ends on 28 January 2026. The filtering for the recorded run was done with
-the same query as `fetch_exchange.py`, before that script was written.
+`5c622baf`), which ends on 28 January 2026, and Polymarket trades from
+[Polymarket_data](https://huggingface.co/datasets/SII-WANGZJ/Polymarket_data) (MIT, tag `v2026-12-23`).
+For the recorded run the raw files were downloaded with the same queries, before `fetch_exchange.py` was
+written. `pair_exchanges.py` produced the files that were used. Bookmakers' closing odds are the 2025/26 files
+of football-data.co.uk, read from a public mirror.
+
+**Pairing:** matches are joined by competition, date and team names. A pair needs a clear lead over the
+next best candidate. In the five leagues every result agreed with football-data's score, and in the others
+the two exchanges agreed wherever both had recorded one.
 
 | Number | How it is computed | Code |
 |---|---|---|
-| Fair value | Market-average odds from football-data's Friday or Tuesday snapshot, through the normal calibration | `load`, `Pipeline` |
-| Fills | Later recorded trades only, by the rules at the top of the module | `RecordedExchange.fills` |
-| Return on cost | (payout - cost - fees) / (cost + fees), fee 0.07 x P x (1 - P) per contract | `summary` |
-| 95% interval | Bootstrap over whole matches, 10,000 resamples | `summary` |
-| Return at closing odds | Each filled contract valued at the margin-free closing average instead of the result | `against_closing` |
+| Fair value | Polymarket's midpoint a minute earlier, from the last buy and the last sale within two days, through the normal calibration | `polymarket_book`, `Pipeline` |
+| Fills | Later recorded sales below our price only, by the rules at the top of the module | `RecordedExchange` |
+| Return at final scores | (payout - cost - fees) / (cost + fees) | `summary` |
+| Return at close | The same, with each contract valued at its fair value five minutes before kick-off, or at the margin-free average of bookmakers' closing odds | `polymarket_closing`, `_bookmakers` |
+| 95% interval | Bootstrap over whole matches, 10,000 resamples | `_return` |
 
-The test months were first read after commit `641ec9e`. The return at closing odds was added afterwards
-to explain the loss; it changed no setting. The bookmaker side of these matches had been read before, in
-the holdout of the large study. The Kalshi prices had not. Four matches in the window were postponed
-and drop out, because the bookmaker file only lists their new date.
+The clean test was started after commit `3f7ddde`. It first stopped with an error on a match that had no
+price for total goals, before printing any result. The fix (the next commit) skips that match, which
+was not being traded anyway. The correction for wrong kick-off times came after the result was
+known, and lowered it.
 
 ## Large study
 
@@ -45,6 +52,7 @@ valid odds and a margin between 0 and 20% in both markets.
 | Bias slope | As below, on average odds | `devig_report` |
 | rho | Maximum likelihood on all 118,148 training matches | `fit_rho` |
 | Dispersion and zeros | Maximum likelihood on a random 40,000 of them; errors from the outer product of scores | `fit_shape` |
+| Bias by season | The power method's slope in each season, inverse-variance average and chi-squared test | `season_report` |
 | Leftover bias | Multinomial logit on the power method's log probabilities, fitted on train, judged on validation | `leftover_report` |
 | Log-loss gains | Mean paired difference per match, bootstrap over matches | `gain` |
 | Trading returns | Profit / cost at the best quoted price, no fees, edges above 15 cents excluded | `strategy_report` |

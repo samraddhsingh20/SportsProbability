@@ -59,6 +59,7 @@ END = datetime(2026, 1, 29, tzinfo=UTC)  # the recording stops on 28 January
 LATENCY = timedelta(minutes=1)
 LOOKBACK = timedelta(days=2)  # an older trade says nothing about the price now
 PARTICIPATION = 0.5
+JUMP = 0.20  # no price moves this far in the last hours before a match, only during one
 MATCH_RESULT = ("home", "draw", "away")
 
 EDGES = (0.0, 0.0025, 0.005, 0.01, 0.015, 0.02)
@@ -130,6 +131,13 @@ def polymarket_book(tapes: dict[str, Tape], now: datetime) -> Book | None:
         if f"over_{line}" in mids
     }
     return Book(now, h2h, totals)
+
+
+def already_playing(event: Event, tapes: dict[str, Tape]) -> bool:
+    """True if a price jumped before the recorded kick-off, so that time must be wrong."""
+    books = [polymarket_book(tapes, event.commence - timedelta(hours=h)) for h in range(5)]
+    quotes = [1.0 / np.array(book.h2h) for book in books if book is not None and book.h2h]
+    return any(float(np.abs(q - quotes[0]).max()) > JUMP for q in quotes)
 
 
 class RecordedOdds:
@@ -306,6 +314,8 @@ def load(folder: Path, football: Path | None = None) -> Recording:
     for (event_id, contract), tape in _tapes(prices, ["event_id", "contract"]).items():
         if event_id in known:
             reference[event_id][contract] = tape
+    for sport, listed in events.items():
+        events[sport] = [e for e in listed if not already_playing(e, reference[e.id])]
     tapes = _tapes(pd.read_parquet(folder / "trades.parquet"), "ticker")
     closing = {} if football is None else _bookmakers(football, events, listings)
     return Recording(events, listings, tapes, reference, closing)
@@ -479,6 +489,22 @@ def summary(ledger: Ledger, recording: Recording, settings: Settings) -> dict[st
     }
 
 
+def size(recording: Recording) -> dict[str, int]:
+    markets = [item.market for items in recording.listings.values() for item in items]
+    return {
+        "matches": sum(len(events) for events in recording.events.values()),
+        "competitions": len(recording.events),
+        "kalshi_markets": len(markets),
+        "kalshi_trades": sum(len(recording.tapes[m].time) for m in markets if m in recording.tapes),
+        "polymarket_trades": sum(
+            len(tape.time)
+            for events in recording.events.values()
+            for event in events
+            for tape in recording.reference[event.id].values()
+        ),
+    }
+
+
 def _rule(edge: float | None = None, interval: timedelta | None = None) -> Settings:
     """The committed settings, with one thing changed."""
     settings = EXCHANGE
@@ -507,6 +533,7 @@ def main() -> None:
     args = parser.parse_args()
     report = json.loads(args.out.read_text()) if args.out.exists() else {}
     if args.part == "development":  # five leagues, August to November
+        report["recording"] = size(load(args.exchange))
         variants = {f"edge {edge}": _rule(edge=edge) for edge in EDGES} | {
             f"every {interval.total_seconds() / 60:g} min": _rule(interval=interval)
             for interval in INTERVALS

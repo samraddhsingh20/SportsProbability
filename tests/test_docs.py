@@ -15,6 +15,7 @@ RESULTS = " ".join((ROOT / "docs/RESULTS.md").read_text().split())
 R = json.loads((ROOT / "docs/results.json").read_text())
 RESEARCH = json.loads((ROOT / "docs/research.json").read_text())
 REPLAY = json.loads((ROOT / "docs/replay.json").read_text())
+DAILY = json.loads((ROOT / "docs/replay_daily.json").read_text())["test"]
 DEVIG, RHO, DRAWS = R["devig_all_seasons"], R["rho_train"], R["draws_test"]
 
 
@@ -28,12 +29,17 @@ def test_live_parameters_are_the_fitted_ones():
     assert shape == (FITTED_SHAPE.dispersion, FITTED_SHAPE.zeros)
 
 
-def test_exchange_rule_is_the_most_profitable_development_variant():
-    variants = REPLAY["development"]
-    best = max(variants, key=lambda name: variants[name]["all"]["pnl"])
-    hours = EXCHANGE.order_lifetime.total_seconds() / 3600
-    assert best == f"{EXCHANGE.limits.min_edge}/{hours:.0f}h"
-    assert all(v["all"]["ci95"][0] < 0 for v in variants.values())
+def test_exchange_rule_has_the_highest_expected_profit_in_development():
+    edges = {n: v for n, v in REPLAY["development"].items() if n.startswith("edge")}
+    for judge in ("polymarket_close", "bookmaker_close"):
+        best = max(edges, key=lambda name: edges[name][judge]["profit"])
+        assert best == f"edge {EXCHANGE.limits.min_edge}"
+
+
+def percent(result, brackets="[{}, {}]"):
+    """+1.2% [0.9, 1.5]"""
+    ends = brackets.format(*(f"{100 * v:.1f}" for v in result["ci95"]))
+    return f"{100 * result['return']:+.1f}% {ends}"
 
 
 def interval(gain, scale=1.0, digits=4, template="({} to {})"):
@@ -58,10 +64,16 @@ def expected_in_readme():
     yield f"{-draw['mean']:.4f} ({-draw['ci95'][1]:.4f} to {-draw['ci95'][0]:.4f})"
     gain = goals["refined"]["gain_over_dixon_coles"]["exact_score"]
     yield f"{gain['mean']:.4f} {interval(gain)}"
-    replay = REPLAY["test"]["all"]
-    low, high = replay["ci95"]
-    yield f"lost {pct(-replay['return_on_cost'])} of cost in the test months, 95% CI {pct(low)} to"
-    yield f"to +{pct(high)}, because"
+    test = REPLAY["test"]
+    recording = REPLAY["recording"]
+    trades = recording["kalshi_trades"] + recording["polymarket_trades"]
+    yield f"{trades / 1e6:.1f} million recorded trades"
+    yield f"On {test['matches_offered']:,} unseen matches"
+    low, high = test["polymarket_close"]["ci95"]
+    yield f"{pct(test['polymarket_close']['return'])} below the closing price, 95% CI {pct(low)} to"
+    yield f"to {pct(high)} |"
+    low, high = test["result"]["ci95"]
+    yield f"returned {pct(test['result']['return'])} on cost, 95% CI {pct(low)} to +{pct(high)}"
     trade = hold["strategy"]["0.02"]
     low, high = trade["ci95"]
     yield f"{trade['trades']} trades returned +{pct(trade['return_on_cost'])} on cost"
@@ -97,25 +109,49 @@ def expected_in_large_study():
 
 
 def expected_in_replay():
-    yield f"{REPLAY['matches']} matches"
-    for name in ("markets", "recorded_trades"):
-        yield f"{REPLAY[name]:,}"
-    dev, test = REPLAY["development"]["0.01/96h"], REPLAY["test"]
+    recording = REPLAY["recording"]
+    yield f"{recording['matches']:,} matches in {recording['competitions']} competitions"
+    yield f"{recording['kalshi_trades']:,} Kalshi trades and"
+    yield f"{recording['polymarket_trades']:,} Polymarket trades"
+    variants = REPLAY["development"]
+    parts = [variants[f"edge {EXCHANGE.limits.min_edge}"], REPLAY["test"], REPLAY["retest"]]
+    yield " | ".join(f"{p['matches_offered']:,} / {p['matches_with_fills']}" for p in parts)
     for key in ("orders_sent", "orders_filled"):
-        yield f"| {dev[key]:,} | {test[key]:,} |"
-    yield f"| {dev['all']['contracts']:,} | {test['all']['contracts']:,} |"
-    yield f"| ${dev['all']['cost']:,.0f} | ${test['all']['cost']:,.0f} |"
-    yield f"| +${dev['all']['pnl']:,.0f} | -${-test['all']['pnl']:,.0f} |"
-    for part in (dev, test):
-        low, high = (f"{100 * v:.1f}" for v in part["all"]["ci95"])
-        yield f"{100 * part['all']['return_on_cost']:+.1f}% [{low}, {high}]"
-    yield f"| {pct(dev['max_drawdown_share'])} | {pct(test['max_drawdown_share'])} |"
-    yield f"only {test['matches_with_orders']} of {test['forecasts']} test matches got any order"
-    yield f"got only {test['orders_by_contract']['btts']} of {test['orders_sent']:,} orders"
-    closing = [part["at_closing_odds"] for part in (dev, test)]
-    yield " | ".join(f"{100 * c['expected_return']:+.1f}%" for c in closing)
-    yield f"by {-100 * closing[1]['move_if_filled']:.1f} cents"
-    yield f"{100 * closing[1]['move_if_unfilled']:.1f} cents in our favour"
+        yield " | ".join(f"{p[key]:,}" for p in parts)
+    yield " | ".join(f"${p['result']['cost']:,.0f}" for p in parts)
+    dev, test, again = (percent(p["polymarket_close"]) for p in parts)
+    yield f"{dev} | **{test}** | {again}"
+    dev, _, again = (p["bookmaker_close"] for p in parts)
+    yield f"{percent(dev)} | not available | {percent(again)}"
+    yield " | ".join(percent(p["result"]) for p in parts)
+    yield " | ".join(
+        f"{'-' if p['result']['profit'] < 0 else '+'}${abs(p['result']['profit']):,.0f}"
+        for p in parts
+    )
+    yield " | ".join(pct(p["max_drawdown_share"]) for p in parts)
+    yield f"The first run gave {percent(REPLAY['test_first_run']['polymarket_close'])}"
+    for variant in variants.values():
+        close, bookmakers = variant["polymarket_close"], variant["bookmaker_close"]
+        yield f"| {percent(close)} | {percent(bookmakers)} | "
+        yield f"${abs(close['profit']):,.0f}"
+
+
+def expected_in_daily_replay():
+    result, close = DAILY["all"], DAILY["at_closing_odds"]
+    low, high = result["ci95"]
+    yield f"lost {pct(-result['return_on_cost'])} of cost, 95% interval {pct(low)} to {pct(high)}"
+    yield f"closing odds it lost {pct(-close['expected_return'])}"
+    yield f"by {-100 * close['move_if_filled']:.1f} cents on average"
+    yield f"moved {100 * close['move_if_unfilled']:.1f} cents in our favour"
+    yield f"{DAILY['orders_by_contract']['btts']} of {DAILY['orders_sent']:,} orders"
+
+
+def expected_in_seasons():
+    seasons = RESEARCH["bias_by_season"]
+    yield f"chi-squared {seasons['chi2']:.1f} on {len(seasons['slopes']) - 1} degrees of freedom"
+    yield f"p = {seasons['p_value']:.2f}"
+    yield f"{seasons['pooled']:.3f} ± {seasons['pooled_se']:.3f}"
+    yield " and ".join(f"{seasons['slopes'][year][0]:.3f}" for year in ("2023", "2024"))
 
 
 def expected_in_leftover_bias():
@@ -174,6 +210,8 @@ def test_readme_number(text):
         *expected_in_results(),
         *expected_in_large_study(),
         *expected_in_replay(),
+        *expected_in_daily_replay(),
+        *expected_in_seasons(),
         *expected_in_leftover_bias(),
     ],
 )
