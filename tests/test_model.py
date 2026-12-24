@@ -4,6 +4,7 @@ import math
 
 import numpy as np
 import pytest
+from scipy.stats import poisson
 
 from forecaster.calibrate import CalibrationError, calibrate, solve_total, supremacy
 from forecaster.contracts import (
@@ -16,7 +17,7 @@ from forecaster.contracts import (
     stake_fraction,
 )
 from forecaster.devig import METHODS, implied, multiplicative, overround, power, power_exponent
-from forecaster.goals import DixonColes, rho_bounds
+from forecaster.goals import MAX_GOALS, DixonColes, rho_bounds
 
 RNG = np.random.default_rng(7)
 ODDS = [(2.1, 3.4, 3.6), (1.02, 21.0, 51.0), (1.01, 26.0, 67.0), (11.0, 5.5, 1.28), (1.9, 1.9)]
@@ -174,3 +175,7 @@ def test_risk_limits_bind():
     assert stake_fraction(0.90, 0.50, 0, limits, 0, 0) == 0.0  # edge too good to be true
     assert stake_fraction(0.60, 0.50, 0, limits, limits.max_per_match, 0) == 0.0
     assert stake_fraction(0.60, 0.50, 0, limits, 0, limits.max_per_run) == 0.0
+
+
+def test_grid_truncation_is_negligible():
+    assert poisson.sf(MAX_GOALS, 8.0) < 1e-12

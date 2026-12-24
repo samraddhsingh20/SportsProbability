@@ -45,7 +45,8 @@ checks every identity.
 
 Closing odds and results for five European leagues, 2019/20 to 2024/25 (10,707 matches). Rho
 was fitted on the first four seasons and tested on the last two. Details, including the
-negative results, are in [docs/RESULTS.md](docs/RESULTS.md).
+negative results, are in [docs/RESULTS.md](docs/RESULTS.md). How each number was measured, with the
+command, data and machine, is in [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md).
 
 | Question | Result |
 |---|---|

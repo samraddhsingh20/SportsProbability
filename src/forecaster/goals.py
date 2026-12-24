@@ -25,7 +25,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 Array = NDArray[np.float64]
-MAX_GOALS = 25  # tail mass below 1e-9 for any rate up to 8
+MAX_GOALS = 35  # tail mass below 1e-12 for any rate up to 8
 
 
 def poisson_pmf(rate: float, n_max: int = MAX_GOALS) -> Array:

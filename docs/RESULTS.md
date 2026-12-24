@@ -1,14 +1,15 @@
 # Results
 
 Reproduce with `scripts/fetch_data.sh` and
-`python -m forecaster.evaluate data --out docs/results.json`. It takes about 10 seconds. The
-numbers below are copied from [results.json](results.json).
+`python -m forecaster.evaluate data --out docs/results.json`. The
+numbers below are copied from [results.json](results.json), and
+[MEASUREMENTS.md](MEASUREMENTS.md) says how each was measured.
 
 ## Data
 
 Premier League, La Liga, Serie A, Bundesliga and Ligue 1, seasons 2019/20 to 2024/25, as
 published by football-data.co.uk. The run recorded here read the files from a public GitHub
-mirror. Scores, average odds and maximum odds were cross-checked against a second public copy:
+mirror. Scores, average home odds and maximum home odds were cross-checked against a second public copy:
 10,428 matches could be joined, and all but one agreed (a match later awarded 0-2 by the
 league). The odds data isn't redistributed in this repository.
 
