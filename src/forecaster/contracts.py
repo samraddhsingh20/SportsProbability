@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from forecaster.goals import MAX_GOALS, DixonColes
+from forecaster.goals import MAX_GOALS, Array
 
 _X, _Y = np.indices((MAX_GOALS + 1, MAX_GOALS + 1))
 
@@ -31,9 +31,9 @@ def settles_yes(contract: str, home_goals: int, away_goals: int) -> bool:
     return bool(PAYOFFS[contract][home_goals, away_goals])
 
 
-def fair_values(model: DixonColes) -> dict[str, float]:
+def fair_values(grid: Array) -> dict[str, float]:
     """Undiscounted expected payoff of every contract, all from one scoreline grid."""
-    return {name: float(model.grid[mask].sum()) for name, mask in PAYOFFS.items()}
+    return {name: float(grid[mask].sum()) for name, mask in PAYOFFS.items()}
 
 
 def taker_fee(price: float, rate: float) -> float:

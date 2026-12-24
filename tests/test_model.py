@@ -85,7 +85,7 @@ def test_grid_matches_the_published_tau(lam, mu):
 @pytest.mark.parametrize(("lam", "mu"), RATES)
 def test_only_the_draw_depends_on_rho(lam, mu):
     plain, model = DixonColes(lam, mu), DixonColes(lam, mu, -0.1)
-    before, after = fair_values(plain), fair_values(model)
+    before, after = fair_values(plain.grid), fair_values(model.grid)
     assert after["under_2.5"] == pytest.approx(before["under_2.5"], abs=1e-14)
     assert after["home"] - after["away"] == pytest.approx(before["home"] - before["away"])
     assert after["draw"] - before["draw"] == pytest.approx(-2 * model.shift)
@@ -113,7 +113,7 @@ def test_calibration_recovers_known_parameters():
     for _ in range(200):
         lam, mu = RNG.uniform(0.3, 3.5, 2)
         rho = RNG.uniform(-0.15, 0.05)
-        fair = fair_values(DixonColes(lam, mu, rho))
+        fair = fair_values(DixonColes(lam, mu, rho).grid)
         p = (fair["home"], fair["draw"], fair["away"])
         fit = calibrate(p, fair["under_2.5"], rho=None)
         assert (fit.model.lam, fit.model.mu) == pytest.approx((lam, mu), abs=1e-7)
@@ -125,7 +125,7 @@ def test_calibration_reprices_its_inputs_at_any_line():
     p = power((1.8, 3.7, 4.6))
     for line in (2.5, 3.5):
         fit = calibrate(p.tolist(), 0.55, line)
-        fair = fair_values(fit.model)
+        fair = fair_values(fit.model.grid)
         assert fair[f"under_{line}"] == pytest.approx(0.55, abs=1e-9)
         assert fair["home"] - fair["away"] == pytest.approx(p[0] - p[2], abs=1e-9)
         assert fit.draw_residual == pytest.approx(fair["draw"] - p[1], abs=1e-9)
@@ -148,7 +148,7 @@ def test_supremacy_is_antisymmetric():
 
 
 def test_contracts_are_coherent():
-    fair = fair_values(DixonColes(1.6, 1.1, -0.06))
+    fair = fair_values(DixonColes(1.6, 1.1, -0.06).grid)
     assert fair["home"] + fair["draw"] + fair["away"] == pytest.approx(1.0, abs=1e-9)
     for line in ("1.5", "2.5", "3.5"):
         assert fair[f"over_{line}"] + fair[f"under_{line}"] == pytest.approx(1.0, abs=1e-9)

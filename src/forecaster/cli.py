@@ -11,6 +11,7 @@ from pathlib import Path
 from forecaster.calibrate import HISTORICAL_RHO, calibrate
 from forecaster.contracts import fair_values
 from forecaster.devig import power, power_exponent
+from forecaster.goals import goal_volatility
 from forecaster.odds_api import OddsClient
 from forecaster.pipeline import Ledger, Pipeline
 from forecaster.venues import KalshiDemoVenue, PaperVenue, Venue
@@ -35,9 +36,9 @@ def price(args: argparse.Namespace) -> None:
                 "lam": model.lam,
                 "mu": model.mu,
                 "rho": model.rho,
-                "goal_volatility": model.goal_volatility,
+                "goal_volatility": goal_volatility(fit.grid),
                 "draw_residual": fit.draw_residual,
-                "fair_values": fair_values(model),
+                "fair_values": fair_values(fit.grid),
             },
             indent=2,
         )

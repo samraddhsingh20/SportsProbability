@@ -10,6 +10,9 @@ The system is triangular (see goals.py), so each step is one-dimensional:
     1. total T = lam + mu    from P(under line)              Brent
     2. share s = lam / T     from P(home win) - P(away win)  Brent
     3. rho                   from history, or from P(draw)   closed form
+
+A last step (refine.py) moves the resulting grid as little as possible so that it reprices
+the home, draw, away and under quotes exactly.
 """
 
 from __future__ import annotations
@@ -21,14 +24,15 @@ from dataclasses import dataclass
 import numpy as np
 from scipy.optimize import brentq
 
-from forecaster.goals import DixonColes, poisson_pmf, rho_bounds
+from forecaster.goals import Array, DixonColes, poisson_pmf, rho_bounds
+from forecaster.refine import refine
 
 T_MIN, T_MAX = 0.05, 8.0
 S_MIN, S_MAX = 1e-4, 1.0 - 1e-4
 _XTOL = 1e-12
 
-# Maximum-likelihood estimate on 2019/20 to 2022/23. See docs/RESULTS.md.
-HISTORICAL_RHO = -0.06
+# Maximum-likelihood estimate on 118,148 matches before July 2021. See docs/research.json.
+HISTORICAL_RHO = -0.05
 
 
 class CalibrationError(ValueError):
@@ -40,6 +44,12 @@ class Calibration:
     model: DixonColes
     market_draw: float
     model_draw: float
+    grid: Array  # the scoreline grid that contracts are priced from
+
+    @property
+    def refined(self) -> bool:
+        """False if the market's targets were unreachable and the plain grid is in use."""
+        return self.grid is not self.model.grid
 
     @property
     def draw_residual(self) -> float:
@@ -49,7 +59,7 @@ class Calibration:
 
 def under_probability(total: float, line: float) -> float:
     """P(X + Y < line) for a half-integer line. X + Y is Poisson(total) up to rho terms."""
-    return float(poisson_pmf(total, math.floor(line)).sum())
+    return float(poisson_pmf(total)[: math.floor(line) + 1].sum())
 
 
 def solve_total(p_under: float, line: float = 2.5) -> float:
@@ -99,4 +109,7 @@ def calibrate(
     target_rho = (draw_poisson - draw) / scale if rho is None else rho
     lo, hi = rho_bounds(lam, mu)
     used_rho = min(max(target_rho, lo), hi)
-    return Calibration(DixonColes(lam, mu, used_rho), draw, draw_poisson - scale * used_rho)
+    model = DixonColes(lam, mu, used_rho)
+    refined = refine(model.grid[None], np.array([[home, away, p_under]]), line)[0]
+    grid = model.grid if np.isnan(refined).any() else refined
+    return Calibration(model, draw, draw_poisson - scale * used_rho, grid)

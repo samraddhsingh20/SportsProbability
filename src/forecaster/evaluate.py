@@ -201,7 +201,7 @@ def contract_report(rows: pd.DataFrame, fits: list[Any], rho: float) -> dict[str
     values = []
     for fit in fits:
         model = type(fit.model)(fit.model.lam, fit.model.mu, rho)
-        values.append(fair_values(model))
+        values.append(fair_values(model.grid))
     predicted = pd.DataFrame(values)
     x, y = rows["FTHG"].to_numpy(dtype=int), rows["FTAG"].to_numpy(dtype=int)
     report = {}

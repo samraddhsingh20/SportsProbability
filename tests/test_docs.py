@@ -6,11 +6,13 @@ from pathlib import Path
 import pytest
 
 from forecaster.calibrate import HISTORICAL_RHO
+from forecaster.refine import FITTED_SHAPE
 
 ROOT = Path(__file__).parents[1]
 README = (ROOT / "README.md").read_text()
 RESULTS = " ".join((ROOT / "docs/RESULTS.md").read_text().split())
 R = json.loads((ROOT / "docs/results.json").read_text())
+RESEARCH = json.loads((ROOT / "docs/research.json").read_text())
 DEVIG, RHO, DRAWS = R["devig_all_seasons"], R["rho_train"], R["draws_test"]
 
 
@@ -18,8 +20,10 @@ def pct(value, digits=1):
     return f"{100 * value:.{digits}f}%"
 
 
-def test_live_rho_is_the_fitted_one():
-    assert pytest.approx(round(RHO["rho"], 2)) == HISTORICAL_RHO
+def test_live_parameters_are_the_fitted_ones():
+    assert round(RESEARCH["rho"]["value"], 2) == HISTORICAL_RHO
+    shape = tuple(round(v, 3) for v in RESEARCH["shape"]["value"])
+    assert shape == (FITTED_SHAPE.dispersion, FITTED_SHAPE.zeros)
 
 
 def expected_in_readme():
