@@ -85,8 +85,13 @@ def test_end_to_end(tmp_path):
     assert order["fees"] == pytest.approx(order["filled"] * taker_fee(order["limit"], 0.07))
     [payout] = ledger.of("payout")
     assert payout["pnl"] == pytest.approx(order["filled"] - order["cost"] - order["fees"])
-    result = summary(ledger, 10_000.0, resamples=100)
+    closing = {order["event_id"]: {c: 0.4 for c in ("home", "draw", "away")}}
+    result = summary(ledger, 10_000.0, closing, resamples=100)
     assert "not live" in result["label"] and result["all"]["pnl"] == round(payout["pnl"], 2)
+    judged = result["at_closing_odds"]
+    assert judged["move_if_filled"] == pytest.approx(0.4 - order["fair"], abs=1e-4)
+    paid = (order["cost"] + order["fees"]) / order["filled"]
+    assert judged["expected_return"] == pytest.approx(0.4 / paid - 1, abs=1e-4)
 
 
 @pytest.mark.parametrize(
@@ -102,7 +107,7 @@ def test_end_to_end(tmp_path):
 def test_no_fill(tmp_path, trade):
     ledger = run(recording([trade], tmp_path))
     assert home_yes(ledger)["filled"] == 0
-    assert summary(ledger, 10_000.0)["all"] == {"orders": 0}
+    assert summary(ledger, 10_000.0, {})["all"] == {"orders": 0}
 
 
 def test_queue_and_participation_rules():
@@ -112,7 +117,7 @@ def test_queue_and_participation_rules():
         np.array([10.0, 10.0, 10.0, 100.0]),
         np.array([False, True, False, True]),
     )
-    exchange = RecordedExchange(Recording({}, {}, {}, {"M": tape}))
+    exchange = RecordedExchange(Recording({}, {}, {}, {"M": tape}, {}))
     exchange.now = SNAPSHOT
     exchange.submit(Order("yes", "M", "home", "yes", 0.45, 12, KICKOFF))
     exchange.submit(Order("no", "M", "home", "no", 0.55, 12, KICKOFF))

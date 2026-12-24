@@ -2,6 +2,7 @@ name: Forecast
 
 # The serverless part. GitHub starts a clean machine on a timer, the job makes one pass, and
 # the machine is destroyed. Memory between runs is the append-only ledger on the `ledger` branch.
+# Real-money trading is deliberately not an option here. See docs/LIVE_TRADING.md.
 
 on:
   schedule:
@@ -63,16 +64,20 @@ jobs:
           fi
       - name: Settle finished matches
         if: steps.config.outputs.ready
-        run: forecaster settle --ledger ledger/ledger.jsonl
+        run: forecaster settle --venue "$VENUE"
       - name: Forecast and trade
         if: steps.config.outputs.ready
-        run: forecaster run --venue "$VENUE" --ledger ledger/ledger.jsonl
+        run: forecaster run --venue "$VENUE"
       - name: Save ledger
         if: always() && steps.config.outputs.ready # keep what was recorded before a failure
         working-directory: ledger
         run: |
-          if [ -f ledger.jsonl ]; then
-            git add ledger.jsonl
+          if compgen -G "*.jsonl" > /dev/null; then
+            git add -- *.jsonl
             git diff --cached --quiet || git commit -m "Ledger $(date -u +%FT%H:%MZ)"
             git push origin ledger
           fi
+      - name: Health report # fails the job, so GitHub sends an email, if anything needs a person
+        if: always() && steps.config.outputs.ready
+        run: forecaster status --venue "$VENUE" --markdown | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash # turns on pipefail, so tee can't hide the exit code

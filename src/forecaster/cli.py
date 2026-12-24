@@ -88,7 +88,7 @@ def main(argv: list[str] | None = None) -> int:
         ("resume", "release the kill switch"),
     ):
         sub = commands.add_parser(name, help=text)
-        sub.add_argument("--ledger", type=Path, default=Path("ledger/ledger.jsonl"))
+        sub.add_argument("--ledger", type=Path, help="default: ledger/VENUE.jsonl")
         sub.add_argument("--venue", choices=VENUES, default="paper")
         if name == "status":
             sub.add_argument("--markdown", action="store_true")
@@ -105,6 +105,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "price":
         price(args)
         return 0
+    # One ledger per venue: reconciliation compares it with that venue's own books.
+    args.ledger = args.ledger or Path("ledger") / f"{args.venue}.jsonl"
     settings = Settings() if args.venue == "paper" else EXCHANGE
     if args.command == "status":
         return show_status(args, settings)

@@ -34,8 +34,10 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 
+from forecaster.calibrate import calibrate
 from forecaster.cli import EXCHANGE
-from forecaster.contracts import RiskLimits, settles_yes, taker_fee
+from forecaster.contracts import RiskLimits, fair_values, settles_yes, taker_fee
+from forecaster.devig import power
 from forecaster.goals import Array
 from forecaster.kalshi import SERIES, KalshiVenue, both_sides, contract_of, event_date
 from forecaster.ledger import Ledger
@@ -88,6 +90,7 @@ class Recording:
     scores: dict[str, tuple[int, int]]
     listings: dict[str, list[Listing]]  # by event id
     tapes: dict[str, Tape]
+    closing: dict[str, dict[str, float]]  # fair values from closing odds, used only to judge
 
 
 class RecordedOdds:
@@ -228,6 +231,7 @@ def load(football: Path, exchange: Path) -> Recording:
     events: dict[str, list[Event]] = {}
     scores: dict[str, tuple[int, int]] = {}
     listings: dict[str, list[Listing]] = {}
+    closing: dict[str, dict[str, float]] = {}
     for sport, file in FILES.items():
         base = SERIES[sport]
         by_teams: dict[frozenset[str], list[str]] = {}
@@ -249,6 +253,10 @@ def load(football: Path, exchange: Path) -> Recording:
             event = Event(event_id, sport, commence, home, away, {"market_average": book})
             events.setdefault(sport, []).append(event)
             scores[event_id] = (int(row["FTHG"]), int(row["FTAG"]))
+            last = [row.get(k) for k in ("AvgCH", "AvgCD", "AvgCA", "AvgC>2.5", "AvgC<2.5")]
+            if not pd.isna(last).any():
+                p_under = float(power(last[3:])[1])
+                closing[event_id] = fair_values(calibrate(power(last[:3]).tolist(), p_under).grid)
             suffixes = [
                 s
                 for s in by_teams.get(frozenset({canonical(home), canonical(away), "tie"}), [])
@@ -281,7 +289,7 @@ def load(football: Path, exchange: Path) -> Recording:
         )
         for market, part in trades.groupby("ticker")
     }
-    return Recording(events, scores, listings, tapes)
+    return Recording(events, scores, listings, tapes, closing)
 
 
 def replay(recording: Recording, settings: Settings, start: datetime, end: datetime) -> Ledger:
@@ -307,11 +315,40 @@ def replay(recording: Recording, settings: Settings, start: datetime, end: datet
     return ledger
 
 
+def against_closing(ledger: Ledger, closing: dict[str, dict[str, float]]) -> dict[str, float]:
+    """Judge fills by the closing odds instead of the score, which is far less noisy.
+
+    `move` is how far fair value had moved in our favour by kick-off, in dollars per contract.
+    If filled orders moved against us and unfilled ones didn't, the fills were adversely
+    selected: people sold to us because our price had become too good.
+    """
+    cost = value = 0.0
+    moves: dict[bool, list[float]] = {True: [], False: []}
+    for order in ledger.orders.values():
+        if order["event_id"] not in closing:
+            continue
+        fair = closing[order["event_id"]][order["contract"]]
+        fair = fair if order["side"] == "yes" else 1.0 - fair
+        moves[order["filled"] > 0].append(fair - order["fair"])
+        cost += order["cost"] + order["fees"]
+        value += order["filled"] * fair
+    return {
+        "expected_return": round(value / cost - 1.0, 4) if cost else 0.0,
+        "move_if_filled": round(float(np.mean(moves[True] or [0.0])), 4),
+        "move_if_unfilled": round(float(np.mean(moves[False] or [0.0])), 4),
+    }
+
+
 def _group(contract: str) -> str:
     return "match result" if contract in ("home", "draw", "away") else "totals and both-score"
 
 
-def summary(ledger: Ledger, bankroll: float, resamples: int = 10_000) -> dict[str, Any]:
+def summary(
+    ledger: Ledger,
+    bankroll: float,
+    closing: dict[str, dict[str, float]],
+    resamples: int = 10_000,
+) -> dict[str, Any]:
     """Results with a 95% interval from resampling whole matches, since bets in one match move
     together."""
     orders = list(ledger.orders.values())
@@ -357,6 +394,7 @@ def summary(ledger: Ledger, bankroll: float, resamples: int = 10_000) -> dict[st
         "filled_but_unsettled": unpaid,
         "halts": len(ledger.of("switch")),
         "all": result(paid),
+        "at_closing_odds": against_closing(ledger, closing),
         "by_group": {
             g: result([r for r in paid if _group(r[0]["contract"]) == g])
             for g in ("match result", "totals and both-score")
@@ -394,14 +432,18 @@ def main() -> None:
             EXCHANGE.limits.min_edge, int(EXCHANGE.order_lifetime.total_seconds() / 3600)
         )
         report = json.loads(args.out.read_text())
-        report["test"] = summary(replay(recording, settings, SPLIT, END), settings.bankroll)
+        report["test"] = summary(
+            replay(recording, settings, SPLIT, END), settings.bankroll, recording.closing
+        )
     else:
         variants = {}
         for edge in EDGES:
             for lifetime in LIFETIMES:
                 settings = with_rule(edge, lifetime)
                 ledger = replay(recording, settings, START, SPLIT)
-                variants[f"{edge}/{lifetime}h"] = summary(ledger, settings.bankroll)
+                variants[f"{edge}/{lifetime}h"] = summary(
+                    ledger, settings.bankroll, recording.closing
+                )
         report = {
             "matches": sum(len(events) for events in recording.events.values()),
             "matches_with_markets": len(recording.listings),

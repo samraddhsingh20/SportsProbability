@@ -1,7 +1,7 @@
 """Download every recorded Kalshi trade in the five leagues, as data/kalshi/*.parquet.
 
 Source: https://huggingface.co/datasets/TrevorJS/kalshi-trades (CC-BY-4.0), pinned to one
-revision. The full dataset is 5.8 GB; each file is filtered and deleted before the next one.
+revision. The full dataset is 5.7 GB; each file is filtered and deleted before the next one.
 """
 
 import tempfile
