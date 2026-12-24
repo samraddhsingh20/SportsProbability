@@ -105,7 +105,7 @@ def test_rerun_on_a_fresh_machine_does_not_trade_twice(tmp_path):
     pipeline, ledger = build(tmp_path, [match([SHARP, SOFT])])
     pipeline.run(NOW + timedelta(minutes=10))
     assert len(orders(ledger)) == 1
-    assert len(ledger.of("forecast")) == 2
+    assert len(ledger.of("forecast")) == 1  # nothing changed, so nothing is written
 
 
 @pytest.mark.parametrize(
@@ -122,6 +122,22 @@ def test_forecasts_without_trading(tmp_path, books):
     assert pipeline.run(NOW) == 0
     assert len(ledger.of("forecast")) == 1
     assert orders(ledger) == []
+
+
+def test_without_a_totals_price_only_the_match_result_is_priced(tmp_path):
+    for one in (sharp := match([SHARP]))["bookmakers"]:
+        one["markets"] = one["markets"][:1]
+    pipeline, ledger = build(tmp_path, [sharp])
+    assert pipeline.run(NOW) == 0
+    [forecast] = ledger.of("forecast")
+    assert set(forecast["fair"]) == {"home", "draw", "away"}
+
+
+@pytest.mark.parametrize("h2h", [(2.4, 4.4, 4.8), (1.6, 3.0, 3.2)])
+def test_prices_that_do_not_belong_together_are_ignored(tmp_path, h2h):
+    """Implied probabilities far from a sum of one mean that one of the three is stale."""
+    pipeline, ledger = build(tmp_path, [match([book("polymarket", h2h)])])
+    assert pipeline.run(NOW) == 0 and ledger.of("forecast") == []
 
 
 def test_skips_started_distant_and_unpriced_matches(tmp_path):

@@ -6,25 +6,25 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from forecaster.ledger import Ledger
-from forecaster.risk import AccountLimits, account
+from forecaster.pipeline import Settings
+from forecaster.risk import account
 
-MAX_SILENCE = timedelta(hours=26)  # the schedule is daily, and GitHub may start it late
+GRACE = timedelta(hours=2)  # how late a scheduled run may start
 
 
-def status(
-    ledger: Ledger, fee_rate: float, bankroll: float, limits: AccountLimits, now: datetime
-) -> dict[str, Any]:
+def status(ledger: Ledger, fee_rate: float, settings: Settings, now: datetime) -> dict[str, Any]:
     state = account(ledger, fee_rate, now)
+    silence = settings.interval + GRACE
     runs = ledger.of("run")
     last = runs[-1] if runs else None
     alerts = []
-    if last is None or now - datetime.fromisoformat(last["time"]) > MAX_SILENCE:
-        alerts.append(f"no run in the last {MAX_SILENCE.total_seconds() / 3600:.0f} hours")
+    if last is None or now - datetime.fromisoformat(last["time"]) > silence:
+        alerts.append(f"no run in the last {silence.total_seconds() / 3600:g} hours")
     elif last["failures"]:
         alerts.append(f"the last run had {last['failures']} failures")
     if (reason := ledger.halt_reason()) is not None:
         alerts.append(f"trading is halted: {reason}")
-    if state.exposure > limits.max_open_exposure * bankroll + 1e-6:
+    if state.exposure > settings.account.max_open_exposure * settings.bankroll + 1e-6:
         alerts.append("open exposure is above its limit")
     orders = ledger.orders.values()
     scored = ledger.of("settlement")
