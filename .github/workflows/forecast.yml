@@ -1,0 +1,78 @@
+name: Forecast
+
+# The serverless part. GitHub starts a clean machine on a timer, the job makes one pass, and
+# the machine is destroyed. Memory between runs is the append-only ledger on the `ledger` branch.
+
+on:
+  schedule:
+    - cron: "17 9 * * *" # daily, 09:17 UTC; GitHub may start it late
+  workflow_dispatch:
+    inputs:
+      venue:
+        type: choice
+        options: [paper, kalshi-demo]
+        default: paper
+
+permissions:
+  contents: write # only to push the ledger branch
+
+concurrency:
+  group: forecast # two runs must never write the ledger at once
+  cancel-in-progress: false
+
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
+      KALSHI_DEMO_KEY_ID: ${{ secrets.KALSHI_DEMO_KEY_ID }}
+      KALSHI_DEMO_PRIVATE_KEY: ${{ secrets.KALSHI_DEMO_PRIVATE_KEY }}
+      TRADING_HALTED: ${{ vars.TRADING_HALTED }}
+      VENUE: ${{ inputs.venue || 'paper' }}
+    steps:
+      - name: Check configuration
+        id: config
+        run: |
+          if [ -z "$THE_ODDS_API_KEY" ]; then
+            echo "::notice::THE_ODDS_API_KEY is not set, so there is nothing to do."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v5
+        if: steps.config.outputs.ready
+      - uses: actions/setup-python@v6
+        if: steps.config.outputs.ready
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install
+        if: steps.config.outputs.ready
+        run: pip install .
+      - name: Restore ledger
+        if: steps.config.outputs.ready
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin ledger > /dev/null; then
+            git fetch --depth 1 origin ledger
+            git worktree add -B ledger ledger FETCH_HEAD
+          else
+            git worktree add --orphan -b ledger ledger
+          fi
+      - name: Settle finished matches
+        if: steps.config.outputs.ready
+        run: forecaster settle --ledger ledger/ledger.jsonl
+      - name: Forecast and trade
+        if: steps.config.outputs.ready
+        run: forecaster run --venue "$VENUE" --ledger ledger/ledger.jsonl
+      - name: Save ledger
+        if: always() && steps.config.outputs.ready # keep what was recorded before a failure
+        working-directory: ledger
+        run: |
+          if [ -f ledger.jsonl ]; then
+            git add ledger.jsonl
+            git diff --cached --quiet || git commit -m "Ledger $(date -u +%FT%H:%MZ)"
+            git push origin ledger
+          fi
