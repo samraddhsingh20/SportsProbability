@@ -173,7 +173,8 @@ def draw_report(rows: pd.DataFrame, fits: list[Any], rho: float) -> dict[str, An
     market = np.array([f.market_draw for f in fits])
 
     def loss(p: Array) -> Array:
-        return -(drawn * np.log(p) + (1.0 - drawn) * np.log(1.0 - p))
+        value: Array = -(drawn * np.log(p) + (1.0 - drawn) * np.log(1.0 - p))
+        return value
 
     gain = loss(poisson) - loss(corrected)
     return {

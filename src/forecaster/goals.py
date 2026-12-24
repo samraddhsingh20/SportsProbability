@@ -63,7 +63,7 @@ class DixonColes:
     @cached_property
     def grid(self) -> Array:
         """grid[x, y] = P(home scores x, away scores y)."""
-        g = np.outer(poisson_pmf(self.lam), poisson_pmf(self.mu))
+        g: Array = np.outer(poisson_pmf(self.lam), poisson_pmf(self.mu)).astype(np.float64)
         g[0, 0] -= self.shift
         g[0, 1] += self.shift
         g[1, 0] += self.shift
