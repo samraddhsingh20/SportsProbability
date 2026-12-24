@@ -1,15 +1,22 @@
 # Automated Sports Probability Forecaster
 
-Reads live football odds over REST, removes the bookmaker's margin, backs out a Dixon-Coles
-goals model for each match, and prices binary contracts that pay $1 if an event happens. It
-runs as a scheduled serverless job on GitHub Actions and buys contracts that are cheaper than
-their fair value, on paper or on Kalshi's demo exchange. **It never uses real money.**
+Reads football odds over REST, removes the bookmaker's margin, backs out a Dixon-Coles goals
+model for each match, and prices binary contracts that pay $1 if an event happens. A complete
+trading system for the Kalshi exchange sits on top: limit orders, fills, reconciliation, risk
+limits, a kill switch and monitoring, run as a scheduled serverless job on GitHub Actions.
+
+**It has never traded real money.** It trades on paper by default, and has been
+[replayed over 3.3 million recorded Kalshi trades](docs/RESULTS.md#replay-on-recorded-exchange-prices).
+Real-money mode is locked, and [not open to users in India](docs/LIVE_TRADING.md).
 
 ```
-The Odds API ──► devig.py ──────► calibrate.py ─────► contracts.py ─────► venues.py ──► ledger
- (REST)          power method     Brent, twice        fair value, edge,    paper or      (JSONL on a
-                 per market       + Dixon-Coles       Kelly, risk limits   Kalshi demo    git branch)
-                                  + refine.py
+odds_api.py ──► devig.py ─────► calibrate.py ───► contracts.py ───► pipeline.py ──► kalshi.py
+ The Odds API    power method    Brent, twice      fair value,       orders and      signed REST
+ (REST)                          + Dixon-Coles     Kelly sizing      reconciliation  orders
+                                 + refine.py                          │      ▲
+                                                   risk.py ──────────┘      │
+                                                   limits                   └── ledger.py
+                                                                                append-only state
 ```
 
 ## Try it
@@ -18,7 +25,9 @@ The Odds API ──► devig.py ──────► calibrate.py ────�
 pip install -e ".[dev]"
 pytest
 forecaster price --h2h 2.0 3.6 4.0 --totals 1.95 1.95    # no API key needed
-THE_ODDS_API_KEY=... forecaster run                      # one live pass, paper trading
+THE_ODDS_API_KEY=... forecaster run                      # one pass on current odds, on paper
+forecaster status                                        # health report
+forecaster halt --reason "..."                           # kill switch
 ```
 
 ## How a match is priced
@@ -36,7 +45,8 @@ THE_ODDS_API_KEY=... forecaster run                      # one live pass, paper 
 4. **Refine the grid.** A fitted shape correction and a minimum-entropy adjustment make the grid
    reprice the home, draw, away and under quotes exactly, moving it as little as possible.
 5. **Price and trade.** Every contract is a sum over the same scoreline grid, so prices can't
-   contradict each other. A trade needs a price at least 2 cents below fair value after fees.
+   contradict each other. On paper, a trade needs a bookmaker price at least 2 cents below fair
+   value. On the exchange, it bids the highest whole cent that leaves a 1 cent edge after fees.
 
 The calibration is triangular. The Dixon-Coles adjustment cancels along every row and column
 of the grid, so rho changes neither the under-2.5 probability nor `P(home) - P(away)`. That is
@@ -56,24 +66,37 @@ July 2025 onwards**, read once, after the settings were committed.
 | Does the power method remove it? | Slope becomes 0.996 ± 0.028. Log loss improves by 0.0007 (95% CI -0.0000 to 0.0015); on the 118,148 older matches by 0.0006 (0.0004 to 0.0008) |
 | Does Dixon-Coles help with draws? | Yes. Log loss of the draw improves by 0.0012 (0.0006 to 0.0018) over independent Poisson |
 | Does the refined grid beat Dixon-Coles? | Yes. Log loss of the exact score improves by 0.0031 (0.0019 to 0.0043) |
-| Does the trading rule make money? | Not established. 273 trades returned +10.4% on cost, 95% CI -0.1% to +21.0%, at best-in-market prices that no single account could always get |
+| Does the trading system make money? | **No.** In the replay it lost 9.1% of cost in the test months, 95% CI -19.8% to +2.0%, because its orders fill mostly when their price is out of date |
+| Is there a hint of an edge between bookmakers? | Not established. 273 trades returned +10.4% on cost, 95% CI -0.1% to +21.0%, at best-in-market prices that no single account could always get |
 
 These are real but small effects. All results, including what failed, are in
 [docs/RESULTS.md](docs/RESULTS.md). How each number was measured, with the command, data and
 machine, is in [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md).
 
-## Operation
+## How an order lives
 
-- **Serverless:** [`forecast.yml`](.github/workflows/forecast.yml) starts a clean machine daily,
-  runs one pass and exits. State is an append-only ledger on the `ledger` branch, so each
-  forecast is committed before the match it describes.
-- **No double orders:** an order's id is a hash of the venue, match and contract. A rerun sends
-  the same id. Only GET requests are retried automatically.
-- **Risk limits:** quarter Kelly, at most 1% of bankroll per order, 2% per match and 10% per
-  run. Edges above 15 cents are treated as bad data. Setting the repository variable
-  `TRADING_HALTED=true` stops trading and keeps forecasting.
-- **Setup:** add the secret `THE_ODDS_API_KEY`. For the demo exchange, also add
-  `KALSHI_DEMO_KEY_ID` and `KALSHI_DEMO_PRIVATE_KEY`.
+```
+pending ──► resting ──► done        `pending` is written to the ledger before anything is sent.
+   │           ▲                    If the answer is lost, the order is `unknown` and counts as
+   ├──► unknown ┤                    live until the exchange's own records settle the question.
+   └──► rejected ◄┘
+```
+
+- **No double orders.** An order's id is a hash of the venue, match, contract, side and date. A rerun
+  sends the same id, and the exchange refuses it. Only GET requests are retried automatically.
+- **Reconciliation.** Every run starts by comparing its ledger with the exchange's orders and
+  positions. Any difference it can't explain halts trading.
+- **Limits.** Quarter Kelly, with caps per order, match, run and account, a daily loss limit and a
+  20% drawdown limit. An edge above 15 cents is treated as bad data.
+- **Kill switch.** `forecaster halt` cancels resting orders and stops trading until `resume`. A
+  drawdown or a failed reconciliation pulls it automatically. The repository variable
+  `TRADING_HALTED=true` does the same from GitHub.
+- **Monitoring.** Each run ends with a health report. The job fails, and GitHub sends an email, if the
+  last run had failures or trading is halted.
+- **Serverless.** [`forecast.yml`](.github/workflows/forecast.yml) starts a clean machine daily, makes
+  one pass and exits. State is an append-only ledger on the `ledger` branch.
+- **Setup.** Add the secret `THE_ODDS_API_KEY`. For the demo exchange, also add
+  `KALSHI_DEMO_KEY_ID` and `KALSHI_DEMO_PRIVATE_KEY`. Without the first one the job exits quietly.
 
 ## Limitations
 
@@ -81,8 +104,9 @@ machine, is in [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md).
   needs a second, slower price. Trades compare Pinnacle's margin-free price with other venues.
 - "Both teams score" is still priced 1.2 points too low on the holdout, although the refined grid
   halves the Dixon-Coles error of 2.3 points.
-- The Kalshi client is tested against a fake server built from Kalshi's documentation. It has
-  not yet been run against the real demo exchange. Only the Premier League is mapped.
+- The Kalshi client is tested against a fake exchange built from Kalshi's documentation. It has
+  not yet been run against the real demo exchange.
+- One pass a day is too slow for a market maker. The replay shows what that costs.
 
 ## History
 
@@ -90,4 +114,4 @@ A first version ran as a scheduled GitHub Actions bot in June and July 2026, sub
 probabilities for World Cup matches to a free forecasting contest through its REST API. This
 repository was published in August 2026 and reworked in December 2026. The rework fixed
 the Dixon-Coles formula, the calibration and the trade signal, and added the tests and the
-evaluation. The code was written with AI assistance.
+evaluation, then added the exchange trading system and the replay. The code was written with AI assistance.

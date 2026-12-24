@@ -1,8 +1,49 @@
 # Results
 
-Two studies. The **large study** chooses and tests the live settings on average odds from 22
-leagues. The **closing-odds study** looks at Pinnacle and Bet365 separately in five leagues.
+Three studies. The **replay** runs the whole trading system over recorded exchange prices. The
+**large study** chooses and tests the pricing settings on average odds from 22 leagues. The **closing-odds study** looks at Pinnacle and Bet365 separately in five leagues.
 [MEASUREMENTS.md](MEASUREMENTS.md) says how each number was measured.
+
+# Replay on recorded exchange prices
+
+**This is a replay of past data, not live trading.** `python scripts/fetch_exchange.py`, then
+`python -m forecaster.replay` and `python -m forecaster.replay --test`.
+
+The same `Pipeline` class that would trade is driven through August 2025 to January 2026: 998
+matches in five leagues, 4,856 Kalshi markets and 3,269,771 recorded trades. It reconciles, forecasts,
+sends limit orders on both sides of every market, tracks fills, enforces limits and settles.
+Wherever Kalshi had recorded a result, it agreed with the final score.
+
+**Choosing the rule.** Nine combinations of minimum edge and order lifetime were run on August to
+November 2025. About 20 rougher prototypes had been tried on the same months while the replay was being
+designed. The most profitable of the nine was committed (`641ec9e`) before the test months were read.
+
+| | Development, Aug to Nov 2025 | **Test, Dec 2025 to Jan 2026** |
+|---|---|---|
+| Orders sent | 3,839 | 2,902 |
+| Orders filled, wholly or partly | 651 | 487 |
+| Contracts bought | 14,869 | 9,671 |
+| Cost, including fees | $5,945 | $4,164 |
+| Profit | +$220 | -$377 |
+| Return on cost | +3.7% [-5.9, 13.8] | **-9.1% [-19.8, 2.0]** |
+| Worst drawdown, share of bankroll | 1.7% | 4.3% |
+| Return if fills are valued at closing odds | -3.0% | -2.3% |
+
+**The rule does not make money.** The small development profit did not repeat, and none of the nine
+variants was significantly profitable.
+
+**Why it loses.** Valuing each contract at the closing odds removes the luck of the score, and shows
+the same small loss in both periods. The orders that were filled are the ones whose fair value
+then moved against us, by 2.5 cents on average in the test months. Unfilled orders moved
+0.5 cents in our favour. That is adverse selection: an old price gets hit mostly when it has
+become wrong. A 1 cent edge does not cover it.
+
+**How realistic the fills are.** The recording has trades but no order book. An order fills only when a
+later trade proves someone would have sold at our price, after one minute, for at most half of
+the printed size, always at our own limit and always with the taker fee of
+0.07 x P x (1 - P). That is stricter than the real exchange in most ways. Two things are
+generous: our orders are assumed not to change anyone's behaviour, and the bookmaker snapshot is
+assumed to be available by 17:00 on the collection day.
 
 # Large study
 
@@ -14,7 +55,7 @@ leagues. The **closing-odds study** looks at Pinnacle and Bet365 separately in f
 | Validation | July 2021 to June 2025 | 30,055 | Choosing between variants |
 | Holdout | July 2025 to September 2026 | 8,288 | One final check, after the settings were committed |
 
-**Variants tried.** Six ways to remove the margin (five below, plus a fitted logistic correction)
+**Variants tried.** Eight ways to remove the margin (five below, plus three fitted corrections)
 and eight goals models (Poisson, Dixon-Coles, entropic calibration, and entropic calibration with
 five different shape corrections). The fitted logistic correction did slightly better than the power
 method on validation, but it needs three fitted parameters. The power method was kept.
@@ -34,6 +75,13 @@ Gain is the improvement in log loss over multiplicative normalisation, times 10,
 The bias is real: ten standard errors on the training data. The power method removes it there and on
 the holdout. On validation some was left (slope 1.036 ± 0.015). The power method isn't clearly
 better than Shin's or the additive method.
+
+**Could it be reduced further?** Not by anything fitted here. Fitting a correction to 118,148 results
+finds almost nothing left after the power method (exponent 0.993), and applying it makes the
+validation forecasts slightly worse: -0.4 [-0.7, -0.1]. Allowing the draw and the away side their own offsets
+as well gains 1.3 [0.3, 2.2]. That is a small draw bias, not longshot bias, and it was left out: it
+adds three fitted numbers for one part in ten thousand. The matches from July 2025 onwards had already
+been read once, so they were not used for this question.
 
 ## Goals models
 

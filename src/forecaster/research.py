@@ -19,7 +19,7 @@ import numpy as np
 import pandas as pd
 from numpy.typing import NDArray
 from scipy.optimize import minimize, minimize_scalar
-from scipy.special import expit, gammaln, logit
+from scipy.special import expit, gammaln, logit, logsumexp
 
 from forecaster.evaluate import bootstrap_ci, logistic_slope
 from forecaster.refine import Shape, refine
@@ -217,6 +217,37 @@ def devig_report(data: pd.DataFrame) -> dict[str, Any]:
     return report
 
 
+def leftover_report(train: pd.DataFrame, validation: pd.DataFrame) -> dict[str, Any]:
+    """Can anything fitted to results improve on the power method?
+
+    Probabilities become proportional to exp(a_i) * p_i^(1 + b), fitted on the training matches.
+    b is favourite-longshot bias that the power method left behind; a_i favours the draw or the
+    away side whatever its price. Both are judged on the validation matches.
+    """
+
+    def inputs(data: pd.DataFrame) -> tuple[Array, NDArray[np.int64]]:
+        p = devig_all(1.0 / data[ODDS].to_numpy(dtype=np.float64))["power"]
+        diff = (data["FTHome"] - data["FTAway"]).to_numpy()
+        return np.log(p), np.select([diff > 0, diff == 0], [0, 1], 2)
+
+    def loss(theta: Array, log_p: Array, outcome: NDArray[np.int64]) -> Array:
+        offsets = np.append(0.0, theta[1:]) if len(theta) > 1 else 0.0
+        score = (1.0 + theta[0]) * log_p + offsets
+        chosen = np.take_along_axis(score, outcome[:, None], axis=1)[:, 0]
+        return np.asarray(logsumexp(score, axis=1) - chosen)
+
+    old, new = inputs(train), inputs(validation)
+    base = loss(np.zeros(1), *new)
+    report = {}
+    for name, size in (("longshot", 1), ("longshot_and_outcome", 3)):
+        fit = minimize(lambda theta: float(loss(theta, *old).mean()), np.zeros(size), method="BFGS")
+        report[name] = {
+            "parameters": [float(v) for v in fit.x],
+            "validation_gain_over_power": gain(base, loss(fit.x, *new)),
+        }
+    return report
+
+
 def goals_report(sample: Sample, rho: float, shapes: dict[str, Shape | None]) -> dict[str, Any]:
     """Every goals model, with paired log-loss gains over plain Dixon-Coles."""
     base, _ = sample.losses(rho, None)
@@ -275,6 +306,7 @@ def run(path: Path, holdout: bool) -> dict[str, Any]:
         "matches": {name: len(split(data, name)) for name in SPLITS},
         "rho": {"value": rho, "standard_error": rho_error},
         "shape": {"value": astuple(shape), "standard_error": shape_error},
+        "leftover_bias": leftover_report(train, validation),
     }
     names = {"train": train, "validation": validation}
     if holdout:

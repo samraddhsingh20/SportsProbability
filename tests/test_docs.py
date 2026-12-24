@@ -1,4 +1,4 @@
-"""Every measured number in the documentation must match docs/results.json."""
+"""Every measured number in the documentation must match the JSON files that hold it."""
 
 import json
 from pathlib import Path
@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from forecaster.calibrate import HISTORICAL_RHO
+from forecaster.cli import EXCHANGE
 from forecaster.refine import FITTED_SHAPE
 
 ROOT = Path(__file__).parents[1]
@@ -13,6 +14,7 @@ README = (ROOT / "README.md").read_text()
 RESULTS = " ".join((ROOT / "docs/RESULTS.md").read_text().split())
 R = json.loads((ROOT / "docs/results.json").read_text())
 RESEARCH = json.loads((ROOT / "docs/research.json").read_text())
+REPLAY = json.loads((ROOT / "docs/replay.json").read_text())
 DEVIG, RHO, DRAWS = R["devig_all_seasons"], R["rho_train"], R["draws_test"]
 
 
@@ -24,6 +26,14 @@ def test_live_parameters_are_the_fitted_ones():
     assert round(RESEARCH["rho"]["value"], 2) == HISTORICAL_RHO
     shape = tuple(round(v, 3) for v in RESEARCH["shape"]["value"])
     assert shape == (FITTED_SHAPE.dispersion, FITTED_SHAPE.zeros)
+
+
+def test_exchange_rule_is_the_most_profitable_development_variant():
+    variants = REPLAY["development"]
+    best = max(variants, key=lambda name: variants[name]["all"]["pnl"])
+    hours = EXCHANGE.order_lifetime.total_seconds() / 3600
+    assert best == f"{EXCHANGE.limits.min_edge}/{hours:.0f}h"
+    assert all(v["all"]["ci95"][0] < 0 for v in variants.values())
 
 
 def interval(gain, scale=1.0, digits=4, template="({} to {})"):
@@ -48,6 +58,10 @@ def expected_in_readme():
     yield f"{-draw['mean']:.4f} ({-draw['ci95'][1]:.4f} to {-draw['ci95'][0]:.4f})"
     gain = goals["refined"]["gain_over_dixon_coles"]["exact_score"]
     yield f"{gain['mean']:.4f} {interval(gain)}"
+    replay = REPLAY["test"]["all"]
+    low, high = replay["ci95"]
+    yield f"lost {pct(-replay['return_on_cost'])} of cost in the test months, 95% CI {pct(low)} to"
+    yield f"to +{pct(high)}, because"
     trade = hold["strategy"]["0.02"]
     low, high = trade["ci95"]
     yield f"{trade['trades']} trades returned +{pct(trade['return_on_cost'])} on cost"
@@ -80,6 +94,34 @@ def expected_in_large_study():
     shape = RESEARCH["shape"]
     for name, value, error in zip(names, shape["value"], shape["standard_error"], strict=True):
         yield f"{name} = {value:.3f} ± {error:.3f}"
+
+
+def expected_in_replay():
+    yield f"{REPLAY['matches']} matches"
+    for name in ("markets", "recorded_trades"):
+        yield f"{REPLAY[name]:,}"
+    dev, test = REPLAY["development"]["0.01/96h"], REPLAY["test"]
+    for key in ("orders_sent", "orders_filled"):
+        yield f"| {dev[key]:,} | {test[key]:,} |"
+    yield f"| {dev['all']['contracts']:,} | {test['all']['contracts']:,} |"
+    yield f"| ${dev['all']['cost']:,.0f} | ${test['all']['cost']:,.0f} |"
+    yield f"| +${dev['all']['pnl']:,.0f} | -${-test['all']['pnl']:,.0f} |"
+    for part in (dev, test):
+        low, high = (f"{100 * v:.1f}" for v in part["all"]["ci95"])
+        yield f"{100 * part['all']['return_on_cost']:+.1f}% [{low}, {high}]"
+    yield f"| {pct(dev['max_drawdown_share'])} | {pct(test['max_drawdown_share'])} |"
+    closing = [part["at_closing_odds"] for part in (dev, test)]
+    yield " | ".join(f"{100 * c['expected_return']:+.1f}%" for c in closing)
+    yield f"by {-100 * closing[1]['move_if_filled']:.1f} cents"
+    yield f"{100 * closing[1]['move_if_unfilled']:.1f} cents in our favour"
+
+
+def expected_in_leftover_bias():
+    left = RESEARCH["leftover_bias"]
+    yield f"exponent {1 + left['longshot']['parameters'][0]:.3f}"
+    for model in left.values():
+        g = model["validation_gain_over_power"]
+        yield f"{1e4 * g['mean']:.1f} {interval(g, 1e4, 1, '[{}, {}]')}"
 
 
 def expected_in_results():
@@ -119,12 +161,20 @@ def expected_in_results():
         )
 
 
-@pytest.mark.parametrize("text", expected_in_readme())
+@pytest.mark.parametrize("text", [*expected_in_readme()])
 def test_readme_number(text):
     assert text in README
 
 
-@pytest.mark.parametrize("text", [*expected_in_results(), *expected_in_large_study()])
+@pytest.mark.parametrize(
+    "text",
+    [
+        *expected_in_results(),
+        *expected_in_large_study(),
+        *expected_in_replay(),
+        *expected_in_leftover_bias(),
+    ],
+)
 def test_results_number(text):
     assert text in RESULTS
 

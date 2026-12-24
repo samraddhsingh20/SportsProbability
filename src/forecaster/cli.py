@@ -1,4 +1,4 @@
-"""Command line entry point: forecaster run | settle | price."""
+"""Command line entry point: forecaster run | settle | status | halt | resume | price."""
 
 from __future__ import annotations
 
@@ -6,21 +6,41 @@ import argparse
 import json
 import logging
 import os
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Literal
 
 from forecaster.calibrate import HISTORICAL_RHO, calibrate
-from forecaster.contracts import fair_values
+from forecaster.contracts import RiskLimits, fair_values
 from forecaster.devig import power, power_exponent
 from forecaster.goals import goal_volatility
+from forecaster.kalshi import KalshiVenue
+from forecaster.ledger import Ledger
+from forecaster.monitor import markdown, status
 from forecaster.odds_api import OddsClient
-from forecaster.pipeline import Ledger, Pipeline
-from forecaster.venues import KalshiDemoVenue, PaperVenue, Venue
+from forecaster.pipeline import Pipeline, Settings
+from forecaster.venues import PaperVenue, Venue
+
+VENUES = ("paper", "kalshi-demo", "kalshi-live")
+# Small and spread out: resting orders reserve money whether or not they fill. The edge and the
+# lifetime were the most profitable of nine pairs in the replay of August to November 2025.
+EXCHANGE = Settings(
+    order_lifetime=timedelta(hours=96),
+    limits=RiskLimits(min_edge=0.01, max_per_order=0.001, max_per_match=0.01, max_per_run=0.30),
+)
 
 
 def make_venue(name: str) -> Venue:
     if name == "paper":
         return PaperVenue()
-    return KalshiDemoVenue(os.environ["KALSHI_DEMO_KEY_ID"], os.environ["KALSHI_DEMO_PRIVATE_KEY"])
+    environment: Literal["demo", "live"] = "live" if name == "kalshi-live" else "demo"
+    prefix = f"KALSHI_{environment.upper()}"
+    return KalshiVenue(
+        os.environ.get(f"{prefix}_KEY_ID", ""),
+        os.environ.get(f"{prefix}_PRIVATE_KEY", ""),
+        environment,
+        env=os.environ,
+    )
 
 
 def price(args: argparse.Namespace) -> None:
@@ -45,13 +65,35 @@ def price(args: argparse.Namespace) -> None:
     )
 
 
+def show_status(args: argparse.Namespace, settings: Settings) -> int:
+    report = status(
+        Ledger(args.ledger),
+        0.0 if args.venue == "paper" else KalshiVenue.fee_rate,
+        settings.bankroll,
+        settings.account,
+        datetime.now(UTC),
+    )
+    print(markdown(report) if args.markdown else json.dumps(report, indent=2))
+    return 0 if report["healthy"] else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="forecaster", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("run", "settle"):
-        sub = commands.add_parser(name)
-        sub.add_argument("--ledger", type=Path, default=Path("ledger/ledger.jsonl"))
-        sub.add_argument("--venue", choices=("paper", "kalshi-demo"), default="paper")
+    for name, text in (
+        ("run", "one pass: reconcile, forecast, trade"),
+        ("settle", "score finished matches and pay finished orders"),
+        ("status", "health report; exits 1 if something needs attention"),
+        ("halt", "kill switch: cancel resting orders and stop trading until resumed"),
+        ("resume", "release the kill switch"),
+    ):
+        sub = commands.add_parser(name, help=text)
+        sub.add_argument("--ledger", type=Path, help="default: ledger/VENUE.jsonl")
+        sub.add_argument("--venue", choices=VENUES, default="paper")
+        if name == "status":
+            sub.add_argument("--markdown", action="store_true")
+        if name in ("halt", "resume"):
+            sub.add_argument("--reason", required=True)
     single = commands.add_parser("price", help="price one match from decimal odds")
     single.add_argument("--h2h", nargs=3, type=float, required=True, metavar=("H", "D", "A"))
     single.add_argument("--totals", nargs=2, type=float, required=True, metavar=("OVER", "UNDER"))
@@ -63,8 +105,23 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "price":
         price(args)
         return 0
-    client = OddsClient(os.environ.get("THE_ODDS_API_KEY", "").strip())
-    pipeline = Pipeline(client, make_venue(args.venue), Ledger(args.ledger))
+    # One ledger per venue: reconciliation compares it with that venue's own books.
+    args.ledger = args.ledger or Path("ledger") / f"{args.venue}.jsonl"
+    settings = Settings() if args.venue == "paper" else EXCHANGE
+    if args.command == "status":
+        return show_status(args, settings)
+    if args.command == "resume":
+        Ledger(args.ledger).set_halt(False, args.reason, datetime.now(UTC))
+        return 0
+
+    # The kill switch must not depend on the odds feed, so only run and settle need its key.
+    needs_odds = args.command in ("run", "settle")
+    key = os.environ.get("THE_ODDS_API_KEY", "").strip()
+    odds = OddsClient(key if needs_odds else "unused")
+    pipeline = Pipeline(odds, make_venue(args.venue), Ledger(args.ledger), settings)
+    if args.command == "halt":
+        pipeline.ledger.set_halt(True, args.reason, datetime.now(UTC))
+        return 1 if pipeline.cancel_all(datetime.now(UTC)) else 0
     if args.command == "settle":
         print(f"settled {pipeline.settle()} matches")
         return 0

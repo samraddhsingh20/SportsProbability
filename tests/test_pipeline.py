@@ -1,19 +1,17 @@
 """The live path, end to end, against in-process fakes of both REST APIs."""
 
-import base64
 import json
 from datetime import UTC, datetime, timedelta
 
 import pytest
 import requests
-from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import padding, rsa
 from requests.adapters import BaseAdapter
 
 from forecaster.cli import main
+from forecaster.ledger import Ledger
 from forecaster.odds_api import ApiError, OddsClient, retrying_session
-from forecaster.pipeline import Ledger, Pipeline, Settings
-from forecaster.venues import KalshiDemoVenue, PaperVenue, normalise
+from forecaster.pipeline import Pipeline, Settings
+from forecaster.venues import PaperVenue
 
 NOW = datetime(2026, 12, 26, 9, 0, tzinfo=UTC)
 SETTINGS = Settings(sports=("soccer_epl",))
@@ -88,12 +86,17 @@ def build(tmp_path, events, scores=(), venue=None):
     return Pipeline(client, venue or PaperVenue(), ledger, SETTINGS), ledger
 
 
+def orders(ledger):
+    return list(ledger.orders.values())
+
+
 def test_trades_only_the_mispriced_contract(tmp_path):
     pipeline, ledger = build(tmp_path, [match([SHARP, SOFT])])
     assert pipeline.run(NOW) == 0
-    [trade] = ledger.of("trade")
+    [trade] = orders(ledger)
     assert (trade["contract"], trade["source"]) == ("home", "softbook")
-    assert trade["edge"] >= SETTINGS.limits.min_edge
+    assert (trade["status"], trade["filled"]) == ("done", trade["count"])
+    assert trade["fair"] - trade["limit"] >= SETTINGS.limits.min_edge
     assert trade["cost"] <= SETTINGS.limits.max_per_order * SETTINGS.bankroll
 
 
@@ -101,7 +104,7 @@ def test_rerun_on_a_fresh_machine_does_not_trade_twice(tmp_path):
     build(tmp_path, [match([SHARP, SOFT])])[0].run(NOW)
     pipeline, ledger = build(tmp_path, [match([SHARP, SOFT])])
     pipeline.run(NOW + timedelta(minutes=10))
-    assert len(ledger.of("trade")) == 1
+    assert len(orders(ledger)) == 1
     assert len(ledger.of("forecast")) == 2
 
 
@@ -118,20 +121,20 @@ def test_forecasts_without_trading(tmp_path, books):
     pipeline, ledger = build(tmp_path, [match(books)])
     assert pipeline.run(NOW) == 0
     assert len(ledger.of("forecast")) == 1
-    assert ledger.of("trade") == []
+    assert orders(ledger) == []
 
 
 def test_skips_started_distant_and_unpriced_matches(tmp_path):
     events = [match([SHARP], hours=-1), match([SHARP], hours=100), match([SOFT])]
     pipeline, ledger = build(tmp_path, events)
     assert pipeline.run(NOW) == 0
-    assert ledger.records == []
+    assert ledger.of("forecast") == [] and orders(ledger) == []
 
 
 def test_halt_switch_keeps_forecasting(tmp_path):
     pipeline, ledger = build(tmp_path, [match([SHARP, SOFT])])
     pipeline.run(NOW, trading=False)
-    assert [r["kind"] for r in ledger.records] == ["forecast"]
+    assert len(ledger.of("forecast")) == 1 and orders(ledger) == []
 
 
 def test_settlement_scores_the_forecast_and_pays_the_trade(tmp_path):
@@ -143,9 +146,10 @@ def test_settlement_scores_the_forecast_and_pays_the_trade(tmp_path):
     assert pipeline.settle(NOW) == 0  # not played yet
     assert pipeline.settle(NOW + timedelta(hours=8)) == 1
     assert pipeline.settle(NOW + timedelta(hours=9)) == 0  # only once
-    [settlement], [trade] = ledger.of("settlement"), ledger.of("trade")
+    [settlement], [trade], [payout] = ledger.of("settlement"), orders(ledger), ledger.of("payout")
     assert settlement["score"] == [2, 1]
-    assert settlement["pnl"] == pytest.approx(trade["count"] - trade["cost"], abs=1e-5)
+    assert payout["pnl"] == pytest.approx(trade["count"] - trade["cost"], abs=1e-5)
+    assert ledger.unsettled() == []
     fair = ledger.of("forecast")[0]["fair"]
     assert settlement["brier"]["home"] == pytest.approx((1 - fair["home"]) ** 2, abs=1e-5)
 
@@ -172,90 +176,6 @@ def test_connection_error_does_not_leak_the_key():
 def test_only_reads_are_retried():
     retries = retrying_session().get_adapter("https://x").max_retries
     assert retries.is_retry("GET", 503) and not retries.is_retry("POST", 503)
-
-
-# Kalshi demo exchange
-
-PRIVATE_KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-PEM = PRIVATE_KEY.private_bytes(
-    serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()
-).decode()
-
-
-def kalshi_market(event, side, ask):
-    return {"event_ticker": event, "ticker": f"{event}-{side}", "yes_sub_title": side,
-            "yes_ask_dollars": ask, "yes_ask_size_fp": "500.00"}  # fmt: skip
-
-
-MARKETS = [
-    kalshi_market("KXEPLGAME-A", "Arsenal", "0.4300"),
-    kalshi_market("KXEPLGAME-A", "Tie", "0.2900"),
-    kalshi_market("KXEPLGAME-A", "Chelsea", "0.2700"),
-    kalshi_market("KXEPLGAME-B", "Arsenal", "0.1000"),  # a different opponent
-    kalshi_market("KXEPLGAME-B", "Tie", "0.1000"),
-    kalshi_market("KXEPLGAME-B", "Everton", "0.1000"),
-]
-
-
-def kalshi(order_answer, markets=MARKETS):
-    server, session = session_for(
-        {
-            ("GET", "/trade-api/v2/markets"): (200, {"markets": markets, "cursor": ""}),
-            ("POST", "/trade-api/v2/portfolio/events/orders"): order_answer,
-        }
-    )
-    return server, KalshiDemoVenue("key-id", PEM, session)
-
-
-def test_kalshi_order_is_signed_and_filled(tmp_path):
-    fill = {"order_id": "o", "fill_count": "10.00", "remaining_count": "0.00",
-            "average_fill_price": "0.4200", "ts_ms": 1}  # fmt: skip
-    server, venue = kalshi((201, fill))
-    pipeline, ledger = build(tmp_path, [match([SHARP])], venue=venue)
-    assert pipeline.run(NOW) == 0
-    [trade] = ledger.of("trade")
-    assert (trade["status"], trade["count"], trade["price"]) == ("filled", 10.0, 0.42)
-    request = server.calls[-1]
-    body = json.loads(request.body)
-    assert request.url.startswith("https://demo-api.kalshi.co/")
-    assert body["ticker"] == "KXEPLGAME-A-Arsenal" and body["side"] == "bid"
-    assert body["price"] == "0.4300" and body["time_in_force"] == "immediate_or_cancel"
-    message = request.headers["KALSHI-ACCESS-TIMESTAMP"] + "POST" + request.path_url
-    PRIVATE_KEY.public_key().verify(  # raises if the signature is wrong
-        base64.b64decode(request.headers["KALSHI-ACCESS-SIGNATURE"]),
-        message.encode(),
-        padding.PSS(mgf=padding.MGF1(hashes.SHA256()), salt_length=32),
-        hashes.SHA256(),
-    )
-
-
-def test_kalshi_duplicate_is_recorded_not_repeated(tmp_path):
-    _, venue = kalshi((409, {}))
-    pipeline, ledger = build(tmp_path, [match([SHARP])], venue=venue)
-    pipeline.run(NOW)
-    [trade] = ledger.of("trade")
-    assert (trade["status"], trade["cost"]) == ("duplicate", 0.0)
-
-
-def test_kalshi_rejection_is_a_failure(tmp_path):
-    _, venue = kalshi((400, {}))
-    pipeline, ledger = build(tmp_path, [match([SHARP])], venue=venue)
-    assert pipeline.run(NOW) == 1
-    assert ledger.of("trade") == []
-
-
-def test_kalshi_skips_ambiguous_fixtures(tmp_path):
-    twice = MARKETS[:3] + [m | {"event_ticker": "KXEPLGAME-C"} for m in MARKETS[:3]]
-    for markets in (twice, MARKETS[3:]):
-        _, venue = kalshi((400, {}), markets)
-        pipeline, ledger = build(tmp_path, [match([SHARP])], venue=venue)
-        assert pipeline.run(NOW) == 0
-        assert ledger.of("trade") == []
-
-
-def test_names_are_folded_but_not_guessed():
-    assert normalise("Atlético Madrid CF") == "atletico madrid"
-    assert normalise("Manchester United") != normalise("Manchester City")
 
 
 def test_price_command(capsys):

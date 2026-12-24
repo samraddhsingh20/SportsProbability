@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 import numpy as np
@@ -52,6 +53,21 @@ def kelly_fraction(fair: float, price: float, fee_rate: float = 0.0) -> float:
     return max(0.0, (fair - cost) / (1.0 - cost)) if cost < 1.0 else 0.0
 
 
+def best_limit(fair: float, fee_rate: float, min_edge: float, tick: float) -> float | None:
+    """The highest price on the exchange's grid whose edge after the fee is at least min_edge.
+
+    Cost P + rate * P * (1 - P) rises with P for any rate below 1, so the quadratic
+    rate * P^2 - (1 + rate) * P + (fair - min_edge) = 0 has one root in (0, 1).
+    """
+    target = fair - min_edge
+    if target <= 0.0:
+        return None
+    b = 1.0 + fee_rate
+    root = 2.0 * target / (b + math.sqrt(b * b - 4.0 * fee_rate * target))
+    ticks = math.floor(root / tick + 1e-9)
+    return round(ticks * tick, 10) if 0 < ticks * tick < 1.0 else None
+
+
 @dataclass(frozen=True)
 class RiskLimits:
     """Every limit is a fraction of bankroll, except min_edge, which is dollars per contract."""
@@ -73,7 +89,7 @@ def stake_fraction(
     run_used: float,
 ) -> float:
     """Share of bankroll to spend, or 0.0 for no trade."""
-    if not limits.min_edge <= edge(fair, price, fee_rate) <= limits.max_edge:
+    if not limits.min_edge - 1e-9 <= edge(fair, price, fee_rate) <= limits.max_edge:
         return 0.0
     return max(
         0.0,
