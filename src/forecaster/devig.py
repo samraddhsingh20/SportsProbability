@@ -31,10 +31,14 @@ def overround(odds: Sequence[float]) -> float:
     return float(implied(odds).sum() - 1.0)
 
 
+def _normalise(p: Array) -> Array:
+    result: Array = p / p.sum()
+    return result
+
+
 def multiplicative(odds: Sequence[float]) -> Array:
     """Divide by the total. Assumes the margin is proportional to probability."""
-    q = implied(odds)
-    return q / q.sum()
+    return _normalise(implied(odds))
 
 
 def power_exponent(odds: Sequence[float]) -> float:
@@ -61,8 +65,7 @@ def power(odds: Sequence[float]) -> Array:
     direction of the favourite-longshot bias. The method assumes that shape; it does not
     estimate the bias from results.
     """
-    p = implied(odds) ** power_exponent(odds)
-    return p / p.sum()  # removes the solver's last ~1e-13
+    return _normalise(implied(odds) ** power_exponent(odds))  # removes the last ~1e-13
 
 
 def shin(odds: Sequence[float]) -> Array:
@@ -70,15 +73,14 @@ def shin(odds: Sequence[float]) -> Array:
     q = implied(odds)
     total = float(q.sum())
     if total <= 1.0 + 1e-12:  # no margin to explain
-        return q / total
+        return _normalise(q)
 
     def probabilities(z: float) -> Array:
         root = np.sqrt(z * z + 4.0 * (1.0 - z) * q * q / total)
         return np.asarray((root - z) / (2.0 * (1.0 - z)), dtype=np.float64)
 
     z = brentq(lambda v: float(probabilities(v).sum() - 1.0), 0.0, 0.9, xtol=_XTOL)
-    p = probabilities(float(z))
-    return p / p.sum()
+    return _normalise(probabilities(float(z)))
 
 
 METHODS = {"multiplicative": multiplicative, "power": power, "shin": shin}
