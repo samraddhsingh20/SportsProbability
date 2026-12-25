@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -36,7 +36,11 @@ class Ledger:
         self._by_kind: dict[str, list[Record]] = {}
         self.orders: dict[str, Record] = {}
         self.payouts: dict[str, Record] = {}
+        self.unscored: dict[str, Record] = {}  # the latest forecast of each unsettled match
+        self.realised = self.peak = 0.0  # profit so far, and the most it has ever been
+        self._earned: dict[date, float] = {}  # by UTC day
         self._live: dict[str, Record] = {}  # the unsettled ones among self.orders
+        self._live_in: dict[str, dict[str, None]] = {}  # their ids by match, in order
         if path is not None and path.exists():
             for line in path.read_text().splitlines():
                 if line.strip():
@@ -49,12 +53,25 @@ class Ledger:
             self.orders[record["order_id"]] = record
             if record["status"] in OPEN or record["filled"] > 0:
                 self._live[record["order_id"]] = record
+                self._live_in.setdefault(record["event_id"], {})[record["order_id"]] = None
             else:
-                self._live.pop(record["order_id"], None)
+                self._forget(record["order_id"])
         elif kind == "payout":
             self.payouts[record["order_id"]] = record
-            self._live.pop(record["order_id"], None)
+            self._forget(record["order_id"])
+            day = datetime.fromisoformat(record["time"]).date()
+            self._earned[day] = self.earned_on(day) + record["pnl"]
+            self.realised += record["pnl"]
+            self.peak = max(self.peak, self.realised)
+        elif kind == "forecast":
+            self.unscored[record["event_id"]] = record
+        elif kind == "settlement":
+            self.unscored.pop(record["event_id"], None)
         self._by_kind.setdefault(kind, []).append(record)
+
+    def _forget(self, order_id: str) -> None:
+        if (order := self._live.pop(order_id, None)) is not None:
+            del self._live_in[order["event_id"]][order_id]
 
     def _check_transition(self, new: Record) -> None:
         old = self.orders.get(new["order_id"])
@@ -74,6 +91,9 @@ class Ledger:
             handle.flush()
             os.fsync(handle.fileno())
 
+    def earned_on(self, day: date) -> float:
+        return self._earned.get(day, 0.0)
+
     def of(self, kind: str) -> list[Record]:
         return self._by_kind.get(kind, [])
 
@@ -91,6 +111,9 @@ class Ledger:
     def unsettled(self) -> list[Record]:
         """Orders that still hold, or may still get, a position."""
         return list(self._live.values())
+
+    def unsettled_in(self, event_id: str) -> list[Record]:
+        return [self._live[i] for i in self._live_in.get(event_id, ())]
 
     def positions(self) -> dict[str, float]:
         """Net contracts per market. Positive is YES and negative is NO, as Kalshi reports it."""

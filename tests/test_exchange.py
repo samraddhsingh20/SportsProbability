@@ -2,6 +2,7 @@
 
 import base64
 import json
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from urllib.parse import parse_qs, urlparse
 
@@ -27,6 +28,8 @@ PEM = PRIVATE_KEY.private_bytes(
     serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()
 ).decode()
 API = "/trade-api/v2"
+FEE = KalshiVenue.fee_rate
+STEP = EXCHANGE.interval
 
 
 class FakeKalshi(BaseAdapter):
@@ -113,6 +116,8 @@ class FakeKalshi(BaseAdapter):
         fault = self.fault(request) if self.fault else None
         if fault == "refuse":
             status_code, body = 400, {}
+        elif fault == "would cross":
+            status_code, body = 400, {"code": "invalid_order", "details": "post only cross"}
         else:
             status_code, body = self._answer(
                 request.method, url.path, parse_qs(url.query), json.loads(request.body or "{}")
@@ -181,8 +186,12 @@ def test_quotes_both_sides_of_every_market_inside_fair_value(exchange, ledger):
     for o in orders:
         assert o["status"] == "resting"
         assert o["limit"] == round(o["limit"], 2)
-        assert edge(o["fair"], o["limit"], 0.07) >= EXCHANGE.limits.min_edge - 1e-9
-        assert edge(o["fair"], o["limit"] + 0.01, 0.07) < EXCHANGE.limits.min_edge
+        assert edge(o["fair"], o["limit"], FEE) >= EXCHANGE.limits.min_edge - 1e-9
+        ask = 0.43 if (o["contract"], o["side"]) == ("home", "yes") else None
+        if ask is not None:  # already offered below our price, so we only undercut the ask
+            assert o["limit"] == round(ask - 0.01, 2)
+        elif o["contract"] != "away":
+            assert edge(o["fair"], o["limit"] + 0.01, FEE) < EXCHANGE.limits.min_edge
         assert o["count"] * o["limit"] <= EXCHANGE.limits.max_per_order * EXCHANGE.bankroll
 
 
@@ -195,8 +204,8 @@ def test_order_is_signed_and_stated_from_the_yes_side(exchange, ledger):
     assert request.url.startswith("https://demo-api.kalshi.co/")
     assert body["side"] == "ask" and float(body["price"]) == pytest.approx(1 - no_order["limit"])
     assert body["time_in_force"] == "good_till_canceled"
-    kickoff = datetime.fromisoformat(no_order["commence"])
-    assert body["expiration_time"] == (kickoff - timedelta(minutes=5)).timestamp()
+    assert body["post_only"] is True
+    assert body["expiration_time"] == (NOW + EXCHANGE.order_lifetime).timestamp()
     message = request.headers["KALSHI-ACCESS-TIMESTAMP"] + "POST" + request.path_url
     PRIVATE_KEY.public_key().verify(  # raises if the signature is wrong
         base64.b64decode(request.headers["KALSHI-ACCESS-SIGNATURE"]),
@@ -273,7 +282,7 @@ def test_resting_order_fills_and_settles(exchange, ledger):
     [payout] = ledger.of("payout")
     mine = ledger.orders[mine["order_id"]]
     assert payout["pnl"] == pytest.approx(mine["filled"] - mine["cost"] - mine["fees"])
-    assert account(ledger, 0.07, NOW).realised == payout["pnl"]
+    assert account(ledger, FEE, NOW).realised == payout["pnl"]
 
 
 def test_postponed_match_pays_the_exchange_value_not_the_score(exchange, ledger):
@@ -295,7 +304,7 @@ def test_lost_answer_is_resolved_by_asking_the_exchange(exchange, ledger):
     pipeline = build(exchange, ledger)
     assert pipeline.run(NOW) > 0
     assert {o["status"] for o in ledger.orders.values()} == {"unknown"}
-    assert account(ledger, 0.07, NOW).exposure > 0  # assumed live until proven otherwise
+    assert account(ledger, FEE, NOW).exposure > 0  # assumed live until proven otherwise
     exchange.fault = None
     sent = len(exchange.posts)
     assert pipeline.run(NOW + timedelta(hours=1)) == 0
@@ -312,7 +321,7 @@ def test_order_that_never_arrived_is_released(exchange, ledger):
         ledger._live[order_id] = ledger.orders[order_id]
     assert pipeline.reconcile(NOW) == []
     assert {o["status"] for o in ledger.orders.values()} == {"rejected"}
-    assert account(ledger, 0.07, NOW).exposure == 0
+    assert account(ledger, FEE, NOW).exposure == 0
 
 
 def test_rejection_is_recorded_and_counted(exchange, ledger):
@@ -332,14 +341,63 @@ def test_rerun_after_losing_the_ledger_cannot_double_up(exchange, ledger, tmp_pa
     assert "not in the ledger" in fresh.halt_reason()
 
 
-def test_next_day_replaces_stale_orders(exchange, ledger):
+def test_order_stays_while_its_price_is_right(exchange, ledger):
     build(exchange, ledger).run(NOW)
     first = set(ledger.orders)
-    later = NOW + timedelta(days=1)
-    build(exchange, ledger, fixture(odds=(1.8, 3.8, 5.0), now=later)).run(later)
+    build(exchange, ledger, fixture(now=NOW + STEP)).run(NOW + STEP)
+    assert set(ledger.orders) == first and len(ledger.open_orders()) == 6
+    # Shortly before they expire the orders are replaced, so that there is no gap.
+    later = NOW + EXCHANGE.order_lifetime - STEP
+    build(exchange, ledger, fixture(now=later)).run(later)
     assert {ledger.orders[i]["status"] for i in first} == {"done"}
-    replaced = [o for i, o in ledger.orders.items() if i not in first]
-    assert len(replaced) == 6 and all(o["status"] == "resting" for o in replaced)
+    assert len(ledger.open_orders()) == 6
+
+
+def test_order_is_replaced_when_the_price_moves(exchange, ledger):
+    build(exchange, ledger).run(NOW)
+    first = set(ledger.orders)
+    moved = fixture(odds=(1.8, 3.8, 5.0), now=NOW + STEP)
+    build(exchange, ledger, moved).run(NOW + STEP)
+    assert {ledger.orders[i]["status"] for i in first} >= {"done"}
+    assert len(ledger.orders) > len(first)
+    for o in ledger.open_orders():
+        assert edge(o["fair"], o["limit"], FEE) >= EXCHANGE.limits.min_edge - 1e-9
+
+
+def test_failed_cancel_is_counted_and_not_quoted_over(exchange, ledger):
+    build(exchange, ledger).run(NOW)
+    first = set(ledger.orders)
+    exchange.fault = lambda r: "lose the answer" if r.method == "DELETE" else None
+    later = NOW + EXCHANGE.order_lifetime - STEP
+    assert build(exchange, ledger, fixture(now=later)).run(later) == 6
+    assert set(ledger.orders) == first
+    assert ledger.of("run")[-1]["failures"] == 6
+
+
+def test_orders_are_pulled_when_the_reference_goes_quiet(exchange, ledger):
+    build(exchange, ledger).run(NOW)
+    later = NOW + timedelta(minutes=45)
+    assert build(exchange, ledger, fixture(now=NOW)).run(later) == 0  # a 45 minute old price
+    assert ledger.open_orders() == []
+
+
+def test_a_resting_order_that_would_trade_at_once_is_not_a_failure(exchange, ledger):
+    exchange.fault = lambda r: "would cross" if r.method == "POST" else None
+    assert build(exchange, ledger).run(NOW) == 0
+    assert {o["status"] for o in ledger.orders.values()} == {"rejected"}
+
+
+def test_limits_go_to_the_best_edges_first(exchange, ledger):
+    """Two matches, the second offering one contract cheaply, and money for one order only."""
+    exchange.add_match("26DEC27LIVEVE", "Liverpool", "Everton", asks=("0.5200", "0.2900", "0.2800"))
+    first = fixture()
+    second = replace(fixture(home="Liverpool", away="Everton"), id="e2")
+    pipeline = build(exchange, ledger, second, first)
+    one = replace(EXCHANGE.account, max_orders_per_run=1)
+    pipeline.settings = replace(EXCHANGE, account=one)
+    pipeline.run(NOW)
+    [order] = ledger.orders.values()
+    assert (order["event_id"], order["contract"], order["side"]) == ("e1", "home", "yes")
 
 
 def test_impossible_order_history_is_refused(exchange, ledger):
@@ -363,7 +421,7 @@ def test_position_mismatch_halts_and_cancels_until_resumed(exchange, ledger):
     assert "ledger holds 0, venue holds 40" in ledger.halt_reason()
     assert {o["status"] for o in exchange.orders.values()} == {"canceled"}
     exchange.net.clear()
-    later = NOW + timedelta(days=1)
+    later = NOW + timedelta(hours=2)
     event = fixture(now=later)
     build(exchange, ledger, event).run(later)
     assert ledger.open_orders() == []  # agreeing again is not enough
@@ -414,11 +472,11 @@ def test_kill_switch_command(exchange, ledger, monkeypatch, capsys):
 
 def test_status_reports_silence_and_health(exchange, ledger):
     build(exchange, ledger).run(NOW)
-    good = status(ledger, 0.07, 10_000.0, EXCHANGE.account, NOW + timedelta(hours=1))
+    good = status(ledger, FEE, EXCHANGE, NOW + timedelta(hours=1))
     assert good["healthy"] and good["open_orders"] == 6
     assert "healthy" in markdown(good)
-    late = status(ledger, 0.07, 10_000.0, EXCHANGE.account, NOW + timedelta(hours=30))
-    assert late["alerts"] == ["no run in the last 26 hours"]
+    late = status(ledger, FEE, EXCHANGE, NOW + timedelta(hours=30))
+    assert late["alerts"] == ["no run in the last 2.25 hours"]
 
 
 # Real money stays locked

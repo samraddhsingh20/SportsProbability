@@ -1,969 +1,1037 @@
 {
-  "matches": 998,
-  "matches_with_markets": 998,
-  "markets": 4856,
-  "recorded_trades": 3269771,
-  "recorded_contracts": 525001985,
+  "recording": {
+    "matches": 2252,
+    "competitions": 28,
+    "kalshi_markets": 8890,
+    "kalshi_trades": 1758998,
+    "polymarket_trades": 2724333
+  },
   "development": {
-    "0.01/6h": {
+    "edge 0.0": {
       "label": "replay on recorded prices, not live trading",
-      "forecasts": 632,
-      "runs": 141,
-      "matches_with_orders": 588,
-      "orders_sent": 3839,
-      "orders_by_contract": {
-        "away": 1175,
-        "home": 1172,
-        "draw": 1170,
-        "over_2.5": 128,
-        "over_1.5": 127,
-        "over_3.5": 65,
-        "btts": 2
+      "runs": 11809,
+      "matches_offered": 612,
+      "matches_with_fills": 581,
+      "orders_sent": 82674,
+      "orders_filled": 5218,
+      "contracts": 127704,
+      "fees": 439.13,
+      "by_contract": {
+        "match result": 4712,
+        "over": 355,
+        "btts": 151
       },
-      "orders_filled": 49,
-      "fully_filled": 39,
-      "filled_but_unsettled": 0,
       "halts": 0,
-      "all": {
-        "orders": 49,
-        "matches": 36,
-        "contracts": 825,
-        "cost": 406.61,
-        "fees": 11.56,
-        "pnl": 25.39,
-        "return_on_cost": 0.0624,
+      "result": {
+        "matches": 581,
+        "cost": 60954.74,
+        "profit": 561.26,
+        "return": 0.0092,
         "ci95": [
-          -0.251,
-          0.3993
+          -0.035,
+          0.0546
         ]
       },
-      "at_closing_odds": {
-        "expected_return": 0.0097,
-        "move_if_filled": -0.009,
-        "move_if_unfilled": 0.0002
-      },
-      "by_group": {
-        "match result": {
-          "orders": 41,
-          "matches": 29,
-          "contracts": 743,
-          "cost": 372.04,
-          "fees": 10.24,
-          "pnl": 34.96,
-          "return_on_cost": 0.094,
-          "ci95": [
-            -0.2462,
-            0.4611
-          ]
-        },
-        "totals and both-score": {
-          "orders": 8,
-          "matches": 7,
-          "contracts": 82,
-          "cost": 34.57,
-          "fees": 1.32,
-          "pnl": -9.57,
-          "return_on_cost": -0.2768,
-          "ci95": [
-            -0.9115,
-            0.1555
-          ]
-        }
-      },
-      "by_side": {
-        "yes": {
-          "orders": 17,
-          "matches": 17,
-          "contracts": 349,
-          "cost": 140.78,
-          "fees": 5.04,
-          "pnl": 13.22,
-          "return_on_cost": 0.0939,
-          "ci95": [
-            -0.4763,
-            0.7305
-          ]
-        },
-        "no": {
-          "orders": 32,
-          "matches": 31,
-          "contracts": 476,
-          "cost": 265.83,
-          "fees": 6.52,
-          "pnl": 12.17,
-          "return_on_cost": 0.0458,
-          "ci95": [
-            -0.2832,
-            0.3846
-          ]
-        }
-      },
-      "max_drawdown": 33.72,
-      "max_drawdown_share": 0.00337
-    },
-    "0.01/24h": {
-      "label": "replay on recorded prices, not live trading",
-      "forecasts": 632,
-      "runs": 141,
-      "matches_with_orders": 588,
-      "orders_sent": 3839,
-      "orders_by_contract": {
-        "away": 1175,
-        "home": 1172,
-        "draw": 1170,
-        "over_2.5": 128,
-        "over_1.5": 127,
-        "over_3.5": 65,
-        "btts": 2
-      },
-      "orders_filled": 299,
-      "fully_filled": 261,
-      "filled_but_unsettled": 0,
-      "halts": 0,
-      "all": {
-        "orders": 299,
-        "matches": 177,
-        "contracts": 6566,
-        "cost": 2655.69,
-        "fees": 86.83,
-        "pnl": 76.31,
-        "return_on_cost": 0.0287,
+      "polymarket_close": {
+        "matches": 578,
+        "cost": 60823.69,
+        "profit": 400.58,
+        "return": 0.0066,
         "ci95": [
-          -0.1129,
-          0.1764
+          0.0044,
+          0.0089
         ]
       },
-      "at_closing_odds": {
-        "expected_return": -0.0271,
-        "move_if_filled": -0.0262,
-        "move_if_unfilled": 0.0023
-      },
-      "by_group": {
-        "match result": {
-          "orders": 276,
-          "matches": 169,
-          "contracts": 6055,
-          "cost": 2492.87,
-          "fees": 80.19,
-          "pnl": 109.13,
-          "return_on_cost": 0.0438,
-          "ci95": [
-            -0.1047,
-            0.1935
-          ]
-        },
-        "totals and both-score": {
-          "orders": 23,
-          "matches": 17,
-          "contracts": 511,
-          "cost": 162.83,
-          "fees": 6.65,
-          "pnl": -32.83,
-          "return_on_cost": -0.2016,
-          "ci95": [
-            -0.6428,
-            0.3772
-          ]
-        }
-      },
-      "by_side": {
-        "yes": {
-          "orders": 133,
-          "matches": 126,
-          "contracts": 3688,
-          "cost": 1197.36,
-          "fees": 47.0,
-          "pnl": 90.64,
-          "return_on_cost": 0.0757,
-          "ci95": [
-            -0.1374,
-            0.3024
-          ]
-        },
-        "no": {
-          "orders": 166,
-          "matches": 146,
-          "contracts": 2878,
-          "cost": 1458.33,
-          "fees": 39.83,
-          "pnl": -14.33,
-          "return_on_cost": -0.0098,
-          "ci95": [
-            -0.1445,
-            0.1264
-          ]
-        }
-      },
-      "max_drawdown": 108.73,
-      "max_drawdown_share": 0.01087
-    },
-    "0.01/96h": {
-      "label": "replay on recorded prices, not live trading",
-      "forecasts": 632,
-      "runs": 141,
-      "matches_with_orders": 588,
-      "orders_sent": 3839,
-      "orders_by_contract": {
-        "away": 1175,
-        "home": 1172,
-        "draw": 1170,
-        "over_2.5": 128,
-        "over_1.5": 127,
-        "over_3.5": 65,
-        "btts": 2
-      },
-      "orders_filled": 651,
-      "fully_filled": 588,
-      "filled_but_unsettled": 0,
-      "halts": 0,
-      "all": {
-        "orders": 651,
-        "matches": 348,
-        "contracts": 14869,
-        "cost": 5945.36,
-        "fees": 197.74,
-        "pnl": 219.64,
-        "return_on_cost": 0.0369,
+      "bookmaker_close": {
+        "matches": 581,
+        "cost": 60954.74,
+        "profit": 263.84,
+        "return": 0.0043,
         "ci95": [
-          -0.0592,
-          0.1384
+          0.0019,
+          0.0068
         ]
       },
-      "at_closing_odds": {
-        "expected_return": -0.0305,
-        "move_if_filled": -0.0266,
-        "move_if_unfilled": 0.0055
-      },
-      "by_group": {
+      "polymarket_close_by_group": {
+        "btts": {
+          "matches": 56,
+          "cost": 1295.73,
+          "profit": 14.05,
+          "return": 0.0108,
+          "ci95": [
+            0.0018,
+            0.0199
+          ]
+        },
         "match result": {
-          "orders": 597,
-          "matches": 337,
-          "contracts": 13786,
-          "cost": 5531.3,
-          "fees": 182.24,
-          "pnl": 214.7,
-          "return_on_cost": 0.0388,
+          "matches": 577,
+          "cost": 56107.51,
+          "profit": 373.85,
+          "return": 0.0067,
           "ci95": [
-            -0.0625,
-            0.1441
+            0.0043,
+            0.009
           ]
         },
-        "totals and both-score": {
-          "orders": 54,
-          "matches": 38,
-          "contracts": 1083,
-          "cost": 414.06,
-          "fees": 15.5,
-          "pnl": 4.94,
-          "return_on_cost": 0.0119,
-          "ci95": [
-            -0.2937,
-            0.3729
-          ]
-        }
-      },
-      "by_side": {
-        "yes": {
-          "orders": 294,
-          "matches": 269,
-          "contracts": 8564,
-          "cost": 2679.87,
-          "fees": 107.63,
-          "pnl": 82.13,
-          "return_on_cost": 0.0306,
-          "ci95": [
-            -0.1183,
-            0.1877
-          ]
-        },
-        "no": {
-          "orders": 357,
-          "matches": 294,
-          "contracts": 6305,
-          "cost": 3265.49,
-          "fees": 90.11,
-          "pnl": 137.51,
-          "return_on_cost": 0.0421,
-          "ci95": [
-            -0.0541,
-            0.1384
-          ]
-        }
-      },
-      "max_drawdown": 166.65,
-      "max_drawdown_share": 0.01666
-    },
-    "0.02/6h": {
-      "label": "replay on recorded prices, not live trading",
-      "forecasts": 632,
-      "runs": 141,
-      "matches_with_orders": 588,
-      "orders_sent": 3838,
-      "orders_by_contract": {
-        "away": 1174,
-        "home": 1173,
-        "draw": 1170,
-        "over_2.5": 128,
-        "over_1.5": 127,
-        "over_3.5": 65,
-        "btts": 1
-      },
-      "orders_filled": 22,
-      "fully_filled": 15,
-      "filled_but_unsettled": 0,
-      "halts": 0,
-      "all": {
-        "orders": 22,
-        "matches": 16,
-        "contracts": 330,
-        "cost": 170.94,
-        "fees": 4.82,
-        "pnl": -43.94,
-        "return_on_cost": -0.2571,
-        "ci95": [
-          -0.6043,
-          0.0792
-        ]
-      },
-      "at_closing_odds": {
-        "expected_return": 0.0036,
-        "move_if_filled": -0.0162,
-        "move_if_unfilled": 0.0002
-      },
-      "by_group": {
-        "match result": {
-          "orders": 17,
-          "matches": 12,
-          "contracts": 282,
-          "cost": 150.73,
-          "fees": 4.04,
-          "pnl": -38.73,
-          "return_on_cost": -0.257,
-          "ci95": [
-            -0.6311,
-            0.1305
-          ]
-        },
-        "totals and both-score": {
-          "orders": 5,
-          "matches": 4,
-          "contracts": 48,
-          "cost": 20.21,
-          "fees": 0.78,
-          "pnl": -5.21,
-          "return_on_cost": -0.2578,
-          "ci95": [
-            -1.0,
-            -0.1235
-          ]
-        }
-      },
-      "by_side": {
-        "yes": {
-          "orders": 8,
-          "matches": 8,
-          "contracts": 159,
-          "cost": 64.43,
-          "fees": 2.35,
-          "pnl": -46.43,
-          "return_on_cost": -0.7206,
-          "ci95": [
-            -1.0,
-            -0.1652
-          ]
-        },
-        "no": {
-          "orders": 14,
-          "matches": 14,
-          "contracts": 171,
-          "cost": 106.52,
-          "fees": 2.48,
-          "pnl": 2.48,
-          "return_on_cost": 0.0233,
-          "ci95": [
-            -0.4154,
-            0.4294
-          ]
-        }
-      },
-      "max_drawdown": 69.44,
-      "max_drawdown_share": 0.00694
-    },
-    "0.02/24h": {
-      "label": "replay on recorded prices, not live trading",
-      "forecasts": 632,
-      "runs": 141,
-      "matches_with_orders": 588,
-      "orders_sent": 3838,
-      "orders_by_contract": {
-        "away": 1174,
-        "home": 1173,
-        "draw": 1170,
-        "over_2.5": 128,
-        "over_1.5": 127,
-        "over_3.5": 65,
-        "btts": 1
-      },
-      "orders_filled": 141,
-      "fully_filled": 119,
-      "filled_but_unsettled": 0,
-      "halts": 0,
-      "all": {
-        "orders": 141,
-        "matches": 97,
-        "contracts": 3102,
-        "cost": 1245.62,
-        "fees": 43.64,
-        "pnl": 30.38,
-        "return_on_cost": 0.0244,
-        "ci95": [
-          -0.1929,
-          0.2486
-        ]
-      },
-      "at_closing_odds": {
-        "expected_return": -0.0263,
-        "move_if_filled": -0.0361,
-        "move_if_unfilled": 0.0014
-      },
-      "by_group": {
-        "match result": {
-          "orders": 126,
-          "matches": 88,
-          "contracts": 2783,
-          "cost": 1148.7,
-          "fees": 39.6,
-          "pnl": 76.3,
-          "return_on_cost": 0.0664,
-          "ci95": [
-            -0.1644,
-            0.3087
-          ]
-        },
-        "totals and both-score": {
-          "orders": 15,
-          "matches": 11,
-          "contracts": 319,
-          "cost": 96.92,
-          "fees": 4.04,
-          "pnl": -45.92,
-          "return_on_cost": -0.4738,
-          "ci95": [
-            -0.8204,
-            -0.1423
-          ]
-        }
-      },
-      "by_side": {
-        "yes": {
-          "orders": 67,
+        "over": {
           "matches": 65,
-          "contracts": 1650,
-          "cost": 596.2,
-          "fees": 23.14,
-          "pnl": 64.8,
-          "return_on_cost": 0.1087,
+          "cost": 3420.45,
+          "profit": 12.68,
+          "return": 0.0037,
           "ci95": [
-            -0.2186,
-            0.4557
-          ]
-        },
-        "no": {
-          "orders": 74,
-          "matches": 73,
-          "contracts": 1452,
-          "cost": 649.42,
-          "fees": 20.5,
-          "pnl": -34.42,
-          "return_on_cost": -0.053,
-          "ci95": [
-            -0.266,
-            0.1662
+            -0.0024,
+            0.0095
           ]
         }
       },
-      "max_drawdown": 123.27,
-      "max_drawdown_share": 0.01233
+      "profit_share_of_bankroll": 0.0561,
+      "max_drawdown_share": 0.0989
     },
-    "0.02/96h": {
+    "edge 0.0025": {
       "label": "replay on recorded prices, not live trading",
-      "forecasts": 632,
-      "runs": 141,
-      "matches_with_orders": 588,
-      "orders_sent": 3838,
-      "orders_by_contract": {
-        "away": 1174,
-        "home": 1173,
-        "draw": 1170,
-        "over_2.5": 128,
-        "over_1.5": 127,
-        "over_3.5": 65,
-        "btts": 1
+      "runs": 11809,
+      "matches_offered": 612,
+      "matches_with_fills": 576,
+      "orders_sent": 81790,
+      "orders_filled": 3259,
+      "contracts": 113458,
+      "fees": 391.82,
+      "by_contract": {
+        "match result": 2914,
+        "over": 236,
+        "btts": 109
       },
-      "orders_filled": 320,
-      "fully_filled": 274,
-      "filled_but_unsettled": 0,
       "halts": 0,
-      "all": {
-        "orders": 320,
-        "matches": 204,
-        "contracts": 7266,
-        "cost": 2853.19,
-        "fees": 100.35,
-        "pnl": 34.81,
-        "return_on_cost": 0.0122,
+      "result": {
+        "matches": 576,
+        "cost": 54014.54,
+        "profit": 1778.46,
+        "return": 0.0329,
         "ci95": [
-          -0.1231,
-          0.1526
+          -0.0164,
+          0.0844
         ]
       },
-      "at_closing_odds": {
-        "expected_return": -0.0309,
-        "move_if_filled": -0.0362,
-        "move_if_unfilled": 0.0034
-      },
-      "by_group": {
-        "match result": {
-          "orders": 284,
-          "matches": 185,
-          "contracts": 6625,
-          "cost": 2607.83,
-          "fees": 91.2,
-          "pnl": 48.17,
-          "return_on_cost": 0.0185,
-          "ci95": [
-            -0.1314,
-            0.168
-          ]
-        },
-        "totals and both-score": {
-          "orders": 36,
-          "matches": 26,
-          "contracts": 641,
-          "cost": 245.37,
-          "fees": 9.16,
-          "pnl": -13.37,
-          "return_on_cost": -0.0545,
-          "ci95": [
-            -0.3703,
-            0.3231
-          ]
-        }
-      },
-      "by_side": {
-        "yes": {
-          "orders": 153,
-          "matches": 145,
-          "contracts": 4130,
-          "cost": 1355.45,
-          "fees": 54.13,
-          "pnl": -12.45,
-          "return_on_cost": -0.0092,
-          "ci95": [
-            -0.2144,
-            0.2
-          ]
-        },
-        "no": {
-          "orders": 167,
-          "matches": 154,
-          "contracts": 3136,
-          "cost": 1497.74,
-          "fees": 46.22,
-          "pnl": 47.26,
-          "return_on_cost": 0.0316,
-          "ci95": [
-            -0.1052,
-            0.1633
-          ]
-        }
-      },
-      "max_drawdown": 102.09,
-      "max_drawdown_share": 0.01021
-    },
-    "0.03/6h": {
-      "label": "replay on recorded prices, not live trading",
-      "forecasts": 632,
-      "runs": 141,
-      "matches_with_orders": 588,
-      "orders_sent": 3837,
-      "orders_by_contract": {
-        "away": 1173,
-        "home": 1172,
-        "draw": 1170,
-        "over_2.5": 128,
-        "over_1.5": 127,
-        "over_3.5": 65,
-        "btts": 2
-      },
-      "orders_filled": 6,
-      "fully_filled": 4,
-      "filled_but_unsettled": 0,
-      "halts": 0,
-      "all": {
-        "orders": 6,
-        "matches": 6,
-        "contracts": 76,
-        "cost": 46.34,
-        "fees": 1.15,
-        "pnl": -6.34,
-        "return_on_cost": -0.1368,
+      "polymarket_close": {
+        "matches": 573,
+        "cost": 53918.51,
+        "profit": 443.83,
+        "return": 0.0082,
         "ci95": [
-          -0.7751,
-          0.606
+          0.0057,
+          0.0108
         ]
       },
-      "at_closing_odds": {
-        "expected_return": 0.0434,
-        "move_if_filled": 0.0036,
-        "move_if_unfilled": 0.0001
-      },
-      "by_group": {
-        "match result": {
-          "orders": 4,
-          "matches": 4,
-          "contracts": 60,
-          "cost": 39.14,
-          "fees": 0.88,
-          "pnl": -14.14,
-          "return_on_cost": -0.3612,
-          "ci95": [
-            -1.0,
-            0.2601
-          ]
-        },
-        "totals and both-score": {
-          "orders": 2,
-          "matches": 2,
-          "contracts": 16,
-          "cost": 7.2,
-          "fees": 0.27,
-          "pnl": 7.8,
-          "return_on_cost": 1.0821,
-          "ci95": [
-            -1.0,
-            1.187
-          ]
-        }
-      },
-      "by_side": {
-        "yes": {
-          "orders": 1,
-          "matches": 1,
-          "contracts": 15,
-          "cost": 9.55,
-          "fees": 0.25,
-          "pnl": -9.55,
-          "return_on_cost": -1.0,
-          "ci95": [
-            -1.0,
-            -1.0
-          ]
-        },
-        "no": {
-          "orders": 5,
-          "matches": 5,
-          "contracts": 61,
-          "cost": 36.79,
-          "fees": 0.9,
-          "pnl": 3.21,
-          "return_on_cost": 0.0872,
-          "ci95": [
-            -0.6452,
-            0.8128
-          ]
-        }
-      },
-      "max_drawdown": 14.14,
-      "max_drawdown_share": 0.00141
-    },
-    "0.03/24h": {
-      "label": "replay on recorded prices, not live trading",
-      "forecasts": 632,
-      "runs": 141,
-      "matches_with_orders": 588,
-      "orders_sent": 3837,
-      "orders_by_contract": {
-        "away": 1173,
-        "home": 1172,
-        "draw": 1170,
-        "over_2.5": 128,
-        "over_1.5": 127,
-        "over_3.5": 65,
-        "btts": 2
-      },
-      "orders_filled": 62,
-      "fully_filled": 48,
-      "filled_but_unsettled": 0,
-      "halts": 0,
-      "all": {
-        "orders": 62,
-        "matches": 48,
-        "contracts": 1386,
-        "cost": 527.96,
-        "fees": 18.59,
-        "pnl": -14.96,
-        "return_on_cost": -0.0283,
+      "bookmaker_close": {
+        "matches": 576,
+        "cost": 54014.54,
+        "profit": 305.11,
+        "return": 0.0056,
         "ci95": [
-          -0.3086,
-          0.2606
+          0.0029,
+          0.0084
         ]
       },
-      "at_closing_odds": {
-        "expected_return": -0.0095,
-        "move_if_filled": -0.0435,
-        "move_if_unfilled": 0.0008
-      },
-      "by_group": {
+      "polymarket_close_by_group": {
+        "btts": {
+          "matches": 49,
+          "cost": 1289.79,
+          "profit": 17.82,
+          "return": 0.0138,
+          "ci95": [
+            0.006,
+            0.0216
+          ]
+        },
         "match result": {
-          "orders": 53,
+          "matches": 572,
+          "cost": 49520.59,
+          "profit": 405.65,
+          "return": 0.0082,
+          "ci95": [
+            0.0055,
+            0.0109
+          ]
+        },
+        "over": {
+          "matches": 57,
+          "cost": 3108.13,
+          "profit": 20.36,
+          "return": 0.0065,
+          "ci95": [
+            0.0001,
+            0.0128
+          ]
+        }
+      },
+      "profit_share_of_bankroll": 0.1778,
+      "max_drawdown_share": 0.0591
+    },
+    "edge 0.005": {
+      "label": "replay on recorded prices, not live trading",
+      "runs": 11809,
+      "matches_offered": 612,
+      "matches_with_fills": 537,
+      "orders_sent": 81907,
+      "orders_filled": 2135,
+      "contracts": 90373,
+      "fees": 314.31,
+      "by_contract": {
+        "match result": 1868,
+        "over": 183,
+        "btts": 84
+      },
+      "halts": 0,
+      "result": {
+        "matches": 537,
+        "cost": 41979.09,
+        "profit": 1464.91,
+        "return": 0.0349,
+        "ci95": [
+          -0.0256,
+          0.0991
+        ]
+      },
+      "polymarket_close": {
+        "matches": 534,
+        "cost": 41897.43,
+        "profit": 502.44,
+        "return": 0.012,
+        "ci95": [
+          0.009,
+          0.0151
+        ]
+      },
+      "bookmaker_close": {
+        "matches": 537,
+        "cost": 41979.09,
+        "profit": 375.14,
+        "return": 0.0089,
+        "ci95": [
+          0.0055,
+          0.0123
+        ]
+      },
+      "polymarket_close_by_group": {
+        "btts": {
           "matches": 42,
-          "contracts": 1196,
-          "cost": 473.63,
-          "fees": 16.42,
-          "pnl": -5.63,
-          "return_on_cost": -0.0119,
+          "cost": 1035.91,
+          "profit": 19.39,
+          "return": 0.0187,
           "ci95": [
-            -0.3233,
-            0.2981
+            0.0099,
+            0.0272
           ]
         },
-        "totals and both-score": {
-          "orders": 9,
-          "matches": 6,
-          "contracts": 190,
-          "cost": 54.33,
-          "fees": 2.17,
-          "pnl": -9.33,
-          "return_on_cost": -0.1717,
+        "match result": {
+          "matches": 530,
+          "cost": 38405.89,
+          "profit": 444.74,
+          "return": 0.0116,
           "ci95": [
-            -0.6509,
-            0.7733
+            0.0084,
+            0.0148
+          ]
+        },
+        "over": {
+          "matches": 52,
+          "cost": 2455.63,
+          "profit": 38.31,
+          "return": 0.0156,
+          "ci95": [
+            0.006,
+            0.0243
           ]
         }
       },
-      "by_side": {
-        "yes": {
-          "orders": 30,
-          "matches": 29,
-          "contracts": 658,
-          "cost": 249.51,
-          "fees": 8.78,
-          "pnl": 46.49,
-          "return_on_cost": 0.1863,
-          "ci95": [
-            -0.2119,
-            0.5942
-          ]
-        },
-        "no": {
-          "orders": 32,
-          "matches": 31,
-          "contracts": 728,
-          "cost": 278.45,
-          "fees": 9.81,
-          "pnl": -61.45,
-          "return_on_cost": -0.2207,
-          "ci95": [
-            -0.5313,
-            0.1056
-          ]
-        }
-      },
-      "max_drawdown": 68.92,
-      "max_drawdown_share": 0.00689
+      "profit_share_of_bankroll": 0.1465,
+      "max_drawdown_share": 0.0776
     },
-    "0.03/96h": {
+    "edge 0.01": {
       "label": "replay on recorded prices, not live trading",
-      "forecasts": 632,
-      "runs": 141,
-      "matches_with_orders": 588,
-      "orders_sent": 3837,
-      "orders_by_contract": {
-        "away": 1173,
-        "home": 1172,
-        "draw": 1170,
-        "over_2.5": 128,
-        "over_1.5": 127,
-        "over_3.5": 65,
-        "btts": 2
+      "runs": 11809,
+      "matches_offered": 612,
+      "matches_with_fills": 385,
+      "orders_sent": 82685,
+      "orders_filled": 914,
+      "contracts": 50581,
+      "fees": 178.12,
+      "by_contract": {
+        "match result": 752,
+        "over": 114,
+        "btts": 48
       },
-      "orders_filled": 169,
-      "fully_filled": 139,
-      "filled_but_unsettled": 0,
       "halts": 0,
-      "all": {
-        "orders": 169,
-        "matches": 120,
-        "contracts": 3950,
-        "cost": 1461.26,
-        "fees": 52.29,
-        "pnl": 19.74,
-        "return_on_cost": 0.0135,
+      "result": {
+        "matches": 385,
+        "cost": 22576.54,
+        "profit": 814.46,
+        "return": 0.0361,
         "ci95": [
-          -0.1576,
-          0.1846
+          -0.0616,
+          0.1364
         ]
       },
-      "at_closing_odds": {
-        "expected_return": -0.0154,
-        "move_if_filled": -0.0413,
-        "move_if_unfilled": 0.002
+      "polymarket_close": {
+        "matches": 383,
+        "cost": 22523.81,
+        "profit": 398.7,
+        "return": 0.0177,
+        "ci95": [
+          0.0127,
+          0.0228
+        ]
       },
-      "by_group": {
+      "bookmaker_close": {
+        "matches": 385,
+        "cost": 22576.54,
+        "profit": 300.38,
+        "return": 0.0133,
+        "ci95": [
+          0.0081,
+          0.0187
+        ]
+      },
+      "polymarket_close_by_group": {
+        "btts": {
+          "matches": 26,
+          "cost": 632.14,
+          "profit": 18.8,
+          "return": 0.0297,
+          "ci95": [
+            0.0199,
+            0.0406
+          ]
+        },
         "match result": {
-          "orders": 143,
-          "matches": 104,
-          "contracts": 3534,
-          "cost": 1304.51,
-          "fees": 46.64,
-          "pnl": 7.49,
-          "return_on_cost": 0.0057,
+          "matches": 365,
+          "cost": 20262.72,
+          "profit": 351.51,
+          "return": 0.0173,
           "ci95": [
-            -0.1873,
-            0.1892
+            0.0119,
+            0.0229
           ]
         },
-        "totals and both-score": {
-          "orders": 26,
+        "over": {
+          "matches": 44,
+          "cost": 1628.94,
+          "profit": 28.4,
+          "return": 0.0174,
+          "ci95": [
+            0.0066,
+            0.0287
+          ]
+        }
+      },
+      "profit_share_of_bankroll": 0.0814,
+      "max_drawdown_share": 0.0603
+    },
+    "edge 0.015": {
+      "label": "replay on recorded prices, not live trading",
+      "runs": 11809,
+      "matches_offered": 612,
+      "matches_with_fills": 217,
+      "orders_sent": 82799,
+      "orders_filled": 379,
+      "contracts": 23567,
+      "fees": 79.96,
+      "by_contract": {
+        "match result": 276,
+        "over": 75,
+        "btts": 28
+      },
+      "halts": 0,
+      "result": {
+        "matches": 217,
+        "cost": 9604.1,
+        "profit": 1413.9,
+        "return": 0.1472,
+        "ci95": [
+          -0.02,
+          0.3291
+        ]
+      },
+      "polymarket_close": {
+        "matches": 216,
+        "cost": 9596.76,
+        "profit": 266.98,
+        "return": 0.0278,
+        "ci95": [
+          0.0185,
+          0.0375
+        ]
+      },
+      "bookmaker_close": {
+        "matches": 217,
+        "cost": 9604.1,
+        "profit": 239.1,
+        "return": 0.0249,
+        "ci95": [
+          0.0142,
+          0.0363
+        ]
+      },
+      "polymarket_close_by_group": {
+        "btts": {
+          "matches": 20,
+          "cost": 451.42,
+          "profit": 18.27,
+          "return": 0.0405,
+          "ci95": [
+            0.0274,
+            0.0539
+          ]
+        },
+        "match result": {
+          "matches": 182,
+          "cost": 8099.98,
+          "profit": 214.76,
+          "return": 0.0265,
+          "ci95": [
+            0.0156,
+            0.038
+          ]
+        },
+        "over": {
+          "matches": 33,
+          "cost": 1045.36,
+          "profit": 33.95,
+          "return": 0.0325,
+          "ci95": [
+            0.0191,
+            0.0466
+          ]
+        }
+      },
+      "profit_share_of_bankroll": 0.1414,
+      "max_drawdown_share": 0.0535
+    },
+    "edge 0.02": {
+      "label": "replay on recorded prices, not live trading",
+      "runs": 11809,
+      "matches_offered": 612,
+      "matches_with_fills": 132,
+      "orders_sent": 83927,
+      "orders_filled": 211,
+      "contracts": 12462,
+      "fees": 41.87,
+      "by_contract": {
+        "match result": 137,
+        "over": 54,
+        "btts": 20
+      },
+      "halts": 0,
+      "result": {
+        "matches": 132,
+        "cost": 4999.81,
+        "profit": 660.19,
+        "return": 0.132,
+        "ci95": [
+          -0.0703,
+          0.3622
+        ]
+      },
+      "polymarket_close": {
+        "matches": 132,
+        "cost": 4999.81,
+        "profit": 169.12,
+        "return": 0.0338,
+        "ci95": [
+          0.0207,
+          0.0479
+        ]
+      },
+      "bookmaker_close": {
+        "matches": 132,
+        "cost": 4999.81,
+        "profit": 169.37,
+        "return": 0.0339,
+        "ci95": [
+          0.0185,
+          0.0514
+        ]
+      },
+      "polymarket_close_by_group": {
+        "btts": {
+          "matches": 15,
+          "cost": 322.04,
+          "profit": 13.03,
+          "return": 0.0404,
+          "ci95": [
+            0.0259,
+            0.054
+          ]
+        },
+        "match result": {
+          "matches": 103,
+          "cost": 3969.59,
+          "profit": 138.21,
+          "return": 0.0348,
+          "ci95": [
+            0.019,
+            0.0528
+          ]
+        },
+        "over": {
+          "matches": 26,
+          "cost": 708.17,
+          "profit": 17.88,
+          "return": 0.0253,
+          "ci95": [
+            0.0063,
+            0.045
+          ]
+        }
+      },
+      "profit_share_of_bankroll": 0.066,
+      "max_drawdown_share": 0.0504
+    },
+    "every 5 min": {
+      "label": "replay on recorded prices, not live trading",
+      "runs": 35425,
+      "matches_offered": 612,
+      "matches_with_fills": 535,
+      "orders_sent": 86717,
+      "orders_filled": 2199,
+      "contracts": 89060,
+      "fees": 310.12,
+      "by_contract": {
+        "match result": 1895,
+        "over": 217,
+        "btts": 87
+      },
+      "halts": 0,
+      "result": {
+        "matches": 535,
+        "cost": 41377.17,
+        "profit": 929.83,
+        "return": 0.0225,
+        "ci95": [
+          -0.038,
+          0.0844
+        ]
+      },
+      "polymarket_close": {
+        "matches": 532,
+        "cost": 41297.64,
+        "profit": 510.72,
+        "return": 0.0124,
+        "ci95": [
+          0.0093,
+          0.0155
+        ]
+      },
+      "bookmaker_close": {
+        "matches": 535,
+        "cost": 41377.17,
+        "profit": 383.66,
+        "return": 0.0093,
+        "ci95": [
+          0.0059,
+          0.0126
+        ]
+      },
+      "polymarket_close_by_group": {
+        "btts": {
+          "matches": 44,
+          "cost": 981.2,
+          "profit": 20.26,
+          "return": 0.0206,
+          "ci95": [
+            0.0117,
+            0.0291
+          ]
+        },
+        "match result": {
+          "matches": 528,
+          "cost": 37649.8,
+          "profit": 462.27,
+          "return": 0.0123,
+          "ci95": [
+            0.0089,
+            0.0155
+          ]
+        },
+        "over": {
+          "matches": 54,
+          "cost": 2666.64,
+          "profit": 28.19,
+          "return": 0.0106,
+          "ci95": [
+            0.0022,
+            0.0179
+          ]
+        }
+      },
+      "profit_share_of_bankroll": 0.093,
+      "max_drawdown_share": 0.0793
+    },
+    "every 60 min": {
+      "label": "replay on recorded prices, not live trading",
+      "runs": 2953,
+      "matches_offered": 612,
+      "matches_with_fills": 441,
+      "orders_sent": 70825,
+      "orders_filled": 1317,
+      "contracts": 67498,
+      "fees": 232.81,
+      "by_contract": {
+        "match result": 1225,
+        "over": 65,
+        "btts": 27
+      },
+      "halts": 0,
+      "result": {
+        "matches": 441,
+        "cost": 29800.87,
+        "profit": 922.13,
+        "return": 0.0309,
+        "ci95": [
+          -0.0484,
+          0.1102
+        ]
+      },
+      "polymarket_close": {
+        "matches": 439,
+        "cost": 29634.24,
+        "profit": 295.72,
+        "return": 0.01,
+        "ci95": [
+          0.0058,
+          0.0141
+        ]
+      },
+      "bookmaker_close": {
+        "matches": 441,
+        "cost": 29800.87,
+        "profit": 211.21,
+        "return": 0.0071,
+        "ci95": [
+          0.0025,
+          0.0118
+        ]
+      },
+      "polymarket_close_by_group": {
+        "btts": {
           "matches": 18,
-          "contracts": 416,
-          "cost": 156.75,
-          "fees": 5.65,
-          "pnl": 12.25,
-          "return_on_cost": 0.0782,
+          "cost": 582.51,
+          "profit": 15.52,
+          "return": 0.0266,
           "ci95": [
-            -0.2991,
-            0.5804
-          ]
-        }
-      },
-      "by_side": {
-        "yes": {
-          "orders": 82,
-          "matches": 77,
-          "contracts": 2260,
-          "cost": 706.68,
-          "fees": 27.56,
-          "pnl": 27.32,
-          "return_on_cost": 0.0387,
-          "ci95": [
-            -0.2278,
-            0.3227
+            0.0138,
+            0.0403
           ]
         },
-        "no": {
-          "orders": 87,
-          "matches": 81,
-          "contracts": 1690,
-          "cost": 754.58,
-          "fees": 24.73,
-          "pnl": -7.58,
-          "return_on_cost": -0.01,
+        "match result": {
+          "matches": 424,
+          "cost": 27817.07,
+          "profit": 258.31,
+          "return": 0.0093,
           "ci95": [
-            -0.2016,
-            0.1778
+            0.0051,
+            0.0135
+          ]
+        },
+        "over": {
+          "matches": 34,
+          "cost": 1234.65,
+          "profit": 21.88,
+          "return": 0.0177,
+          "ci95": [
+            0.0052,
+            0.0336
           ]
         }
       },
-      "max_drawdown": 102.25,
-      "max_drawdown_share": 0.01022
+      "profit_share_of_bankroll": 0.0922,
+      "max_drawdown_share": 0.0704
+    },
+    "every 360 min": {
+      "label": "replay on recorded prices, not live trading",
+      "runs": 493,
+      "matches_offered": 612,
+      "matches_with_fills": 420,
+      "orders_sent": 11900,
+      "orders_filled": 981,
+      "contracts": 64557,
+      "fees": 220.76,
+      "by_contract": {
+        "match result": 924,
+        "over": 37,
+        "btts": 20
+      },
+      "halts": 0,
+      "result": {
+        "matches": 420,
+        "cost": 28726.12,
+        "profit": 1611.88,
+        "return": 0.0561,
+        "ci95": [
+          -0.0236,
+          0.1382
+        ]
+      },
+      "polymarket_close": {
+        "matches": 418,
+        "cost": 28586.37,
+        "profit": 182.4,
+        "return": 0.0064,
+        "ci95": [
+          0.0022,
+          0.0104
+        ]
+      },
+      "bookmaker_close": {
+        "matches": 420,
+        "cost": 28726.12,
+        "profit": 96.63,
+        "return": 0.0034,
+        "ci95": [
+          -0.001,
+          0.0076
+        ]
+      },
+      "polymarket_close_by_group": {
+        "btts": {
+          "matches": 17,
+          "cost": 487.74,
+          "profit": 10.14,
+          "return": 0.0208,
+          "ci95": [
+            0.0062,
+            0.0349
+          ]
+        },
+        "match result": {
+          "matches": 404,
+          "cost": 27139.84,
+          "profit": 148.8,
+          "return": 0.0055,
+          "ci95": [
+            0.0012,
+            0.0097
+          ]
+        },
+        "over": {
+          "matches": 26,
+          "cost": 958.78,
+          "profit": 23.46,
+          "return": 0.0245,
+          "ci95": [
+            0.0053,
+            0.0485
+          ]
+        }
+      },
+      "profit_share_of_bankroll": 0.1612,
+      "max_drawdown_share": 0.076
+    },
+    "every 1440 min": {
+      "label": "replay on recorded prices, not live trading",
+      "runs": 124,
+      "matches_offered": 612,
+      "matches_with_fills": 319,
+      "orders_sent": 2801,
+      "orders_filled": 696,
+      "contracts": 54299,
+      "fees": 182.28,
+      "by_contract": {
+        "match result": 652,
+        "over": 26,
+        "btts": 18
+      },
+      "halts": 0,
+      "result": {
+        "matches": 319,
+        "cost": 24443.57,
+        "profit": 31.43,
+        "return": 0.0013,
+        "ci95": [
+          -0.0769,
+          0.0837
+        ]
+      },
+      "polymarket_close": {
+        "matches": 319,
+        "cost": 24443.57,
+        "profit": -13.34,
+        "return": -0.0005,
+        "ci95": [
+          -0.0054,
+          0.0043
+        ]
+      },
+      "bookmaker_close": {
+        "matches": 319,
+        "cost": 24443.57,
+        "profit": -35.91,
+        "return": -0.0015,
+        "ci95": [
+          -0.0063,
+          0.0032
+        ]
+      },
+      "polymarket_close_by_group": {
+        "btts": {
+          "matches": 18,
+          "cost": 682.01,
+          "profit": 6.92,
+          "return": 0.0101,
+          "ci95": [
+            -0.0074,
+            0.0283
+          ]
+        },
+        "match result": {
+          "matches": 306,
+          "cost": 23048.81,
+          "profit": -21.04,
+          "return": -0.0009,
+          "ci95": [
+            -0.0061,
+            0.0042
+          ]
+        },
+        "over": {
+          "matches": 21,
+          "cost": 712.75,
+          "profit": 0.79,
+          "return": 0.0011,
+          "ci95": [
+            -0.0149,
+            0.0176
+          ]
+        }
+      },
+      "profit_share_of_bankroll": 0.0031,
+      "max_drawdown_share": 0.1139
     }
+  },
+  "retest": {
+    "label": "replay on recorded prices, not live trading",
+    "runs": 5761,
+    "matches_offered": 362,
+    "matches_with_fills": 354,
+    "orders_sent": 103094,
+    "orders_filled": 3226,
+    "contracts": 94328,
+    "fees": 361.1,
+    "by_contract": {
+      "over": 1177,
+      "match result": 1129,
+      "btts": 920
+    },
+    "halts": 0,
+    "result": {
+      "matches": 354,
+      "cost": 47737.45,
+      "profit": 2154.55,
+      "return": 0.0451,
+      "ci95": [
+        -0.0012,
+        0.0944
+      ]
+    },
+    "polymarket_close": {
+      "matches": 354,
+      "cost": 47737.45,
+      "profit": 521.48,
+      "return": 0.0109,
+      "ci95": [
+        0.0085,
+        0.0133
+      ]
+    },
+    "bookmaker_close": {
+      "matches": 354,
+      "cost": 47737.45,
+      "profit": 490.09,
+      "return": 0.0103,
+      "ci95": [
+        0.0079,
+        0.0126
+      ]
+    },
+    "polymarket_close_by_group": {
+      "btts": {
+        "matches": 292,
+        "cost": 11044.64,
+        "profit": 184.32,
+        "return": 0.0167,
+        "ci95": [
+          0.0125,
+          0.0208
+        ]
+      },
+      "match result": {
+        "matches": 318,
+        "cost": 21388.88,
+        "profit": 174.82,
+        "return": 0.0082,
+        "ci95": [
+          0.0054,
+          0.0111
+        ]
+      },
+      "over": {
+        "matches": 286,
+        "cost": 15303.93,
+        "profit": 162.34,
+        "return": 0.0106,
+        "ci95": [
+          0.0064,
+          0.0149
+        ]
+      }
+    },
+    "profit_share_of_bankroll": 0.2155,
+    "max_drawdown_share": 0.0598
+  },
+  "test_first_run": {
+    "label": "replay on recorded prices, not live trading",
+    "runs": 17473,
+    "matches_offered": 1283,
+    "matches_with_fills": 986,
+    "orders_sent": 120373,
+    "orders_filled": 5091,
+    "contracts": 190170,
+    "fees": 646.63,
+    "by_contract": {
+      "match result": 4598,
+      "over": 298,
+      "btts": 195
+    },
+    "halts": 0,
+    "result": {
+      "matches": 986,
+      "cost": 89903.96,
+      "profit": -370.96,
+      "return": -0.0041,
+      "ci95": [
+        -0.0399,
+        0.0327
+      ]
+    },
+    "polymarket_close": {
+      "matches": 977,
+      "cost": 89290.37,
+      "profit": 531.82,
+      "return": 0.006,
+      "ci95": [
+        0.0018,
+        0.0115
+      ]
+    },
+    "bookmaker_close": {
+      "matches": 0
+    },
+    "polymarket_close_by_group": {
+      "btts": {
+        "matches": 55,
+        "cost": 2028.45,
+        "profit": 65.06,
+        "return": 0.0321,
+        "ci95": [
+          0.0186,
+          0.0479
+        ]
+      },
+      "match result": {
+        "matches": 970,
+        "cost": 83722.51,
+        "profit": 475.98,
+        "return": 0.0057,
+        "ci95": [
+          0.0012,
+          0.0118
+        ]
+      },
+      "over": {
+        "matches": 60,
+        "cost": 3539.41,
+        "profit": -9.21,
+        "return": -0.0026,
+        "ci95": [
+          -0.0158,
+          0.0094
+        ]
+      }
+    },
+    "profit_share_of_bankroll": -0.0371,
+    "max_drawdown_share": 0.1709
   },
   "test": {
     "label": "replay on recorded prices, not live trading",
-    "forecasts": 366,
-    "runs": 73,
-    "matches_with_orders": 270,
-    "orders_sent": 2902,
-    "orders_by_contract": {
-      "home": 536,
-      "draw": 530,
-      "away": 530,
-      "over_1.5": 520,
-      "over_2.5": 520,
-      "over_3.5": 263,
-      "btts": 3
+    "runs": 17473,
+    "matches_offered": 1278,
+    "matches_with_fills": 982,
+    "orders_sent": 120140,
+    "orders_filled": 5035,
+    "contracts": 187410,
+    "fees": 638.37,
+    "by_contract": {
+      "match result": 4542,
+      "over": 298,
+      "btts": 195
     },
-    "orders_filled": 487,
-    "fully_filled": 444,
-    "filled_but_unsettled": 0,
     "halts": 0,
-    "all": {
-      "orders": 487,
-      "matches": 194,
-      "contracts": 9671,
-      "cost": 4164.37,
-      "fees": 135.49,
-      "pnl": -377.37,
-      "return_on_cost": -0.0906,
+    "result": {
+      "matches": 982,
+      "cost": 88894.29,
+      "profit": -456.29,
+      "return": -0.0051,
       "ci95": [
-        -0.1981,
-        0.0201
+        -0.0409,
+        0.0323
       ]
     },
-    "at_closing_odds": {
-      "expected_return": -0.0233,
-      "move_if_filled": -0.0253,
-      "move_if_unfilled": 0.0047
+    "polymarket_close": {
+      "matches": 974,
+      "cost": 88526.88,
+      "profit": 334.29,
+      "return": 0.0038,
+      "ci95": [
+        0.0011,
+        0.0063
+      ]
     },
-    "by_group": {
+    "bookmaker_close": {
+      "matches": 0
+    },
+    "polymarket_close_by_group": {
+      "btts": {
+        "matches": 55,
+        "cost": 2028.45,
+        "profit": 65.06,
+        "return": 0.0321,
+        "ci95": [
+          0.0186,
+          0.0479
+        ]
+      },
       "match result": {
-        "orders": 237,
-        "matches": 141,
-        "contracts": 5235,
-        "cost": 2253.62,
-        "fees": 71.4,
-        "pnl": -290.62,
-        "return_on_cost": -0.129,
+        "matches": 967,
+        "cost": 82959.02,
+        "profit": 278.44,
+        "return": 0.0034,
         "ci95": [
-          -0.2801,
-          0.0258
+          0.0005,
+          0.006
         ]
       },
-      "totals and both-score": {
-        "orders": 250,
-        "matches": 136,
-        "contracts": 4436,
-        "cost": 1910.75,
-        "fees": 64.09,
-        "pnl": -86.75,
-        "return_on_cost": -0.0454,
+      "over": {
+        "matches": 60,
+        "cost": 3539.41,
+        "profit": -9.21,
+        "return": -0.0026,
         "ci95": [
-          -0.1976,
-          0.1123
+          -0.0158,
+          0.0094
         ]
       }
     },
-    "by_side": {
-      "yes": {
-        "orders": 268,
-        "matches": 154,
-        "contracts": 5488,
-        "cost": 2197.98,
-        "fees": 76.88,
-        "pnl": -241.98,
-        "return_on_cost": -0.1101,
-        "ci95": [
-          -0.2494,
-          0.0394
-        ]
-      },
-      "no": {
-        "orders": 219,
-        "matches": 144,
-        "contracts": 4183,
-        "cost": 1966.39,
-        "fees": 58.61,
-        "pnl": -135.39,
-        "return_on_cost": -0.0689,
-        "ci95": [
-          -0.2236,
-          0.0951
-        ]
-      }
-    },
-    "max_drawdown": 427.85,
-    "max_drawdown_share": 0.04278
+    "profit_share_of_bankroll": -0.0456,
+    "max_drawdown_share": 0.1903
   }
 }

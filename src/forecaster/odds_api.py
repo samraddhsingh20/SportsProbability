@@ -117,8 +117,10 @@ class OddsClient:
         return payload
 
     def events(self, sport: str) -> list[Event]:
-        """Upcoming matches with prices. Costs 2 quota units (2 markets, 1 region)."""
-        raw = self._get(f"{sport}/odds", regions="eu", markets="h2h,totals", oddsFormat="decimal")
+        """Upcoming matches with prices. Costs 4 quota units (2 markets, 2 regions)."""
+        raw = self._get(
+            f"{sport}/odds", regions="eu,us_ex", markets="h2h,totals", oddsFormat="decimal"
+        )
         return [parse_event(item) for item in raw]
 
     def final_scores(self, sport: str) -> dict[str, tuple[int, int]]:

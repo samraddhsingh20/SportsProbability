@@ -9,12 +9,17 @@ from typing import Literal, Protocol
 
 from forecaster.odds_api import ApiError, Event
 
-REFERENCE_BOOKS = ("pinnacle", "market_average")  # in order of preference
+# In order of preference. Polymarket is an exchange, and its price moves all day.
+REFERENCE_BOOKS = ("polymarket", "pinnacle", "market_average")
 Side = Literal["yes", "no"]
 
 
 class Rejected(ApiError):
     """The venue definitely did not accept the order. Any other ApiError leaves that open."""
+
+
+class Crossed(Rejected):
+    """A resting order was refused because it would have traded at once: the price has moved."""
 
 
 @dataclass(frozen=True)
@@ -54,7 +59,7 @@ class Report:
 
 class Venue(Protocol):
     name: str
-    fee_rate: float
+    fee_rate: float  # what our own orders pay: the maker rate where they can rest
     tick: float | None  # None: only the quoted price can be traded, and nothing can rest
 
     def is_open(self) -> bool: ...

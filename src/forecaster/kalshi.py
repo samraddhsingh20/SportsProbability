@@ -21,7 +21,7 @@ from cryptography.hazmat.primitives.asymmetric import padding, rsa
 from forecaster.contracts import PAYOFFS
 from forecaster.odds_api import TIMEOUT, ApiError, Event, retrying_session
 from forecaster.teams import canonical
-from forecaster.venues import Order, Quote, Rejected, Report, Side
+from forecaster.venues import Crossed, Order, Quote, Rejected, Report, Side
 
 HOSTS = {"demo": "https://demo-api.kalshi.co", "live": "https://external-api.kalshi.com"}
 PREFIX = "/trade-api/v2"
@@ -89,7 +89,10 @@ def both_sides(
 
 
 class KalshiVenue:
-    fee_rate = 0.07
+    # Resting orders pay a quarter of the 0.07 that takers pay, in the series that charge makers
+    # at all: https://kalshi.com/docs/kalshi-fee-schedule.pdf (7 July 2026). Every resting order
+    # is sent as post-only, so the taker fee never applies.
+    fee_rate = 0.0175
     tick: float | None = 0.01
 
     def __init__(
@@ -232,10 +235,13 @@ class KalshiVenue:
         if order.expires:
             body["expiration_time"] = int(order.expires.timestamp())
             body["cancel_order_on_pause"] = True
+            body["post_only"] = True
         response = self._request("POST", "/portfolio/events/orders", json=body)
         if response.status_code == 409 or response.status_code >= 500:
             # Accepted earlier, or nobody knows. Reconciliation finds out which.
             raise ApiError(f"order state unknown: HTTP {response.status_code}")
+        if response.status_code == 400 and "post only cross" in response.text:
+            raise Crossed("the price moved, so a resting order would have traded at once")
         if response.status_code != 201:
             raise Rejected(f"order rejected: HTTP {response.status_code}")
         answer = response.json()

@@ -14,7 +14,7 @@ from forecaster.calibrate import HISTORICAL_RHO, calibrate
 from forecaster.contracts import RiskLimits, fair_values
 from forecaster.devig import power, power_exponent
 from forecaster.goals import goal_volatility
-from forecaster.kalshi import KalshiVenue
+from forecaster.kalshi import SERIES, KalshiVenue
 from forecaster.ledger import Ledger
 from forecaster.monitor import markdown, status
 from forecaster.odds_api import OddsClient
@@ -22,11 +22,13 @@ from forecaster.pipeline import Pipeline, Settings
 from forecaster.venues import PaperVenue, Venue
 
 VENUES = ("paper", "kalshi-demo", "kalshi-live")
-# Small and spread out: resting orders reserve money whether or not they fill. The edge and the
-# lifetime were the most profitable of nine pairs in the replay of August to November 2025.
+# The edge earned the most at closing prices in the replay of August to November 2025.
+# Orders are small and spread over many matches. If the schedule stops, they expire by themselves.
 EXCHANGE = Settings(
-    order_lifetime=timedelta(hours=96),
-    limits=RiskLimits(min_edge=0.01, max_per_order=0.001, max_per_match=0.01, max_per_run=0.30),
+    sports=tuple(SERIES),
+    interval=timedelta(minutes=15),
+    order_lifetime=timedelta(hours=2),
+    limits=RiskLimits(min_edge=0.005, max_per_order=0.005, max_per_match=0.02, max_per_run=0.30),
 )
 
 
@@ -69,8 +71,7 @@ def show_status(args: argparse.Namespace, settings: Settings) -> int:
     report = status(
         Ledger(args.ledger),
         0.0 if args.venue == "paper" else KalshiVenue.fee_rate,
-        settings.bankroll,
-        settings.account,
+        settings,
         datetime.now(UTC),
     )
     print(markdown(report) if args.markdown else json.dumps(report, indent=2))

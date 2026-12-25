@@ -18,6 +18,7 @@ from forecaster.contracts import (
 )
 from forecaster.devig import METHODS, implied, multiplicative, overround, power, power_exponent
 from forecaster.goals import MAX_GOALS, DixonColes, rho_bounds
+from forecaster.risk import Exposure, at_risk
 
 RNG = np.random.default_rng(7)
 ODDS = [(2.1, 3.4, 3.6), (1.02, 21.0, 51.0), (1.01, 26.0, 67.0), (11.0, 5.5, 1.28), (1.9, 1.9)]
@@ -170,11 +171,75 @@ def test_edge_and_kelly():
 
 def test_risk_limits_bind():
     limits = RiskLimits()
-    assert stake_fraction(0.60, 0.50, 0, limits, 0, 0) == limits.max_per_order
-    assert stake_fraction(0.51, 0.50, 0, limits, 0, 0) == 0.0  # edge too small
-    assert stake_fraction(0.90, 0.50, 0, limits, 0, 0) == 0.0  # edge too good to be true
-    assert stake_fraction(0.60, 0.50, 0, limits, limits.max_per_match, 0) == 0.0
-    assert stake_fraction(0.60, 0.50, 0, limits, 0, limits.max_per_run) == 0.0
+    assert stake_fraction(0.60, 0.50, 0, limits, 0) == limits.max_per_order
+    assert stake_fraction(0.51, 0.50, 0, limits, 0) == 0.0  # edge too small
+    assert stake_fraction(0.90, 0.50, 0, limits, 0) == 0.0  # edge too good to be true
+    assert stake_fraction(0.60, 0.50, 0, limits, limits.max_per_run) == 0.0
+
+
+def position(contract, side, limit, count, filled=None, event="e"):
+    """An order: resting if ``filled`` is None, else done with that many contracts."""
+    held = filled or 0.0
+    return {
+        "event_id": event, "contract": contract, "side": side, "limit": limit, "count": count,
+        "status": "resting" if filled is None else "done",
+        "filled": held, "cost": held * limit, "fees": 0.0,
+    }  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    "orders, worst",
+    [
+        ([position("home", "yes", 0.4, 100, 100)], 40.0),
+        # YES and NO of one contract can't both lose: 100 are paid back whatever happens.
+        ([position("home", "yes", 0.4, 100, 100), position("home", "no", 0.5, 100, 100)], 0.0),
+        # But while they only rest, one may fill without the other.
+        ([position("home", "yes", 0.4, 100), position("home", "no", 0.5, 100)], 50.0),
+        # Two names for nearly the same bet lose together, for example at 0-0.
+        ([position("home", "yes", 0.4, 100, 100), position("draw", "no", 0.7, 100, 100)], 110.0),
+        ([position("over_2.5", "yes", 0.5, 100, 100), position("btts", "yes", 0.5, 100)], 100.0),
+        # Home, draw and away together always pay once.
+        ([position(c, "yes", 0.3, 100, 100) for c in ("home", "draw", "away")], 0.0),
+    ],
+)
+def test_worst_case_of_a_match(orders, worst):
+    exposure = Exposure(orders, 0.0)
+    assert exposure.match("e") == pytest.approx(worst)
+    assert exposure.total == pytest.approx(worst)
+    assert exposure.collateral == pytest.approx(sum(at_risk(o, 0.0) for o in orders))
+
+
+def test_worst_case_agrees_with_trying_every_score_and_every_fill():
+    rng = np.random.default_rng(3)
+    for _ in range(20):
+        orders = [
+            position(
+                str(rng.choice(list(PAYOFFS))), str(rng.choice(["yes", "no"])),
+                float(rng.integers(5, 95)) / 100, 10, rng.choice([None, 4.0, 10.0]),
+            )
+            for _ in range(5)
+        ]  # fmt: skip
+        worst = 0.0
+        for score in np.ndindex(MAX_GOALS + 1, MAX_GOALS + 1):
+            loss = 0.0
+            for o in orders:
+                wins = PAYOFFS[o["contract"]][score] == (o["side"] == "yes")
+                each = o["limit"] - wins
+                loss += o["filled"] * each if o["status"] == "done" else max(0.0, 10 * each)
+            worst = max(worst, loss)
+        assert Exposure(orders, 0.0).match("e") == pytest.approx(worst)
+
+
+def test_room_fills_each_limit_exactly():
+    exposure = Exposure([position("home", "yes", 0.4, 100, 100)], 0.0)
+    count = exposure.room("e", "draw", "yes", 0.25, per_match=100.0, total=1000.0)
+    exposure.add(position("draw", "yes", 0.25, count, count))
+    assert exposure.match("e") == pytest.approx(100.0)
+    # NO on a home win loses only where YES has already earned 60, so it has room for 160.
+    fresh = Exposure([position("home", "yes", 0.4, 100, 100)], 0.0)
+    assert fresh.room("e", "home", "no", 0.5, 100.0, 1000.0) == pytest.approx(320.0)
+    # Another match only shares the total.
+    assert fresh.room("other", "home", "yes", 0.5, 100.0, 60.0) == pytest.approx(40.0)
 
 
 def test_grid_truncation_is_negligible():
