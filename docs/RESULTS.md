@@ -1,6 +1,7 @@
 # Results
 
-Three studies. The **replay** runs the whole trading system over recorded exchange prices. The
+Three studies here, and a fourth, the larger edge from [hedging across two exchanges](HEDGED.md), on
+its own page. The **replay** runs the whole trading system over recorded exchange prices. The
 **large study** chooses and tests the pricing settings on average odds from 22 leagues. The **closing-odds study** looks at Pinnacle and Bet365 separately in five leagues.
 [MEASUREMENTS.md](MEASUREMENTS.md) says how each number was measured.
 

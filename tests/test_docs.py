@@ -1,12 +1,14 @@
 """Every measured number in the documentation must match the JSON files that hold it."""
 
 import json
+from dataclasses import asdict
 from pathlib import Path
 
 import pytest
 
 from forecaster.calibrate import HISTORICAL_RHO
 from forecaster.cli import EXCHANGE
+from forecaster.hedged import RULE
 from forecaster.refine import FITTED_SHAPE
 
 ROOT = Path(__file__).parents[1]
@@ -15,6 +17,8 @@ RESULTS = " ".join((ROOT / "docs/RESULTS.md").read_text().split())
 R = json.loads((ROOT / "docs/results.json").read_text())
 RESEARCH = json.loads((ROOT / "docs/research.json").read_text())
 REPLAY = json.loads((ROOT / "docs/replay.json").read_text())
+HEDGED = " ".join((ROOT / "docs/HEDGED.md").read_text().split())
+HEDGED_RESULTS = json.loads((ROOT / "docs/hedged.json").read_text())
 DAILY = json.loads((ROOT / "docs/replay_daily.json").read_text())["test"]
 DEVIG, RHO, DRAWS = R["devig_all_seasons"], R["rho_train"], R["draws_test"]
 
@@ -74,6 +78,10 @@ def expected_in_readme():
     yield f"to {pct(high)} |"
     low, high = test["result"]["ci95"]
     yield f"returned {pct(test['result']['return'])} on cost, 95% CI {pct(low)} to +{pct(high)}"
+    hedged = HEDGED_RESULTS["test"]["chosen"]
+    low, high = hedged["ci95"]
+    yield f"+{pct(hedged['return'])} on cost, 95% CI +{pct(low)} to +{pct(high)}, with"
+    yield f"with a Sharpe ratio of {hedged['daily_sharpe']:.1f} over {hedged['days']} days"
     trade = hold["strategy"]["0.02"]
     low, high = trade["ci95"]
     yield f"{trade['trades']} trades returned +{pct(trade['return_on_cost'])} on cost"
@@ -144,6 +152,50 @@ def expected_in_daily_replay():
     yield f"by {-100 * close['move_if_filled']:.1f} cents on average"
     yield f"moved {100 * close['move_if_unfilled']:.1f} cents in our favour"
     yield f"{DAILY['orders_by_contract']['btts']} of {DAILY['orders_sent']:,} orders"
+
+
+def expected_in_hedged():
+    chosen, variants = (HEDGED_RESULTS["test"][k] for k in ("chosen", "variants"))
+
+    def signed(value):
+        return f"{100 * value:+.1f}%"
+
+    def between(result):
+        return " to ".join(signed(v) for v in result["ci95"])
+
+    yield f"**{signed(chosen['return'])}** (95% CI {between(chosen)})"
+    yield f"${chosen['profit']:,.0f} on ${chosen['cost']:,.0f}"
+    yield f"{signed(chosen['profit_at_close'] / chosen['cost'])}, ${chosen['profit_at_close']:,.0f}"
+    yield f"the score | ${chosen['locked_profit']:,.0f} |"
+    low, high = chosen["sharpe_ci95"]
+    yield f"**{chosen['daily_sharpe']:.1f}** (95% CI {low:.1f} to {high:.1f}, from only"
+    yield "{} and {} |".format(*chosen["days_won_lost"])
+    yield f"Largest drawdown | ${chosen['max_drawdown']:,.0f}"
+    yield f"on both exchanges | ${chosen['peak_capital']:,.0f}"
+    yield f"{chosen['fills']:,} fills in {chosen['matches']} matches"
+    yield f"{100 * chosen['hedged_share']:.0f}% of contracts hedged"
+    yield f"best five days | ${chosen['profit_without_best_5_days']:,.0f}"
+    yield f"two months made ${variants['no match limit']['profit']:,.0f}"
+    old = HEDGED_RESULTS["development"]["chosen"]
+    yield f"made {pct(old['return'])} on ${old['cost']:,.0f}"
+    yield f"with a Sharpe of {old['daily_sharpe']:.1f}"
+    for names, shown in (
+        (["every 5 s", "every 30 s", "every 60 s"], 2),
+        (["hedge after 30 s", "hedge after 5 min"], 1),
+        (["hedge 1 cent worse", "hedge 2 cents worse"], 0),
+        ([f"profit 0.0{m}" for m in "1235"], 3),
+        (["a quarter of each trade"], 0),
+        (["match limit 500", "match limit 1000"], 0),
+        (["no stop after a move"], 0),
+    ):
+        rows = [variants[name] for name in names]
+        yield " / ".join(signed(r["return"]) for r in rows) + " |"
+        yield between(rows[shown])
+        yield " / ".join(f"{r['daily_sharpe']:.1f}" for r in rows) + " |"
+
+
+def test_the_published_hedge_rule_is_the_one_in_the_code():
+    assert HEDGED_RESULTS["test"]["rule"] == asdict(RULE)
 
 
 def expected_in_seasons():
@@ -217,6 +269,11 @@ def test_readme_number(text):
 )
 def test_results_number(text):
     assert text in RESULTS
+
+
+@pytest.mark.parametrize("text", [*expected_in_hedged()])
+def test_hedged_number(text):
+    assert text in HEDGED
 
 
 def test_no_trades_against_bet365_at_the_live_threshold():

@@ -3,7 +3,8 @@
 Kalshi:     https://huggingface.co/datasets/TrevorJS/kalshi-trades (CC-BY-4.0)
 Polymarket: https://huggingface.co/datasets/SII-WANGZJ/Polymarket_data (MIT)
 
-Both are pinned to one version. The Polymarket file is far too large to download, so only the
+Both are pinned to one version. The first replay used Polymarket's v2026-12-23, which the site no
+longer has. The Polymarket file is far too large to download, so only the
 row groups that can hold football trades from August 2025 to January 2026 are read, over HTTP.
 Takes about 15 minutes. Files that are already there are kept. Then run pair_exchanges.py.
 """
@@ -25,7 +26,7 @@ import pyarrow.parquet as pq
 
 HUB = "https://huggingface.co/datasets"
 KALSHI = f"{HUB}/TrevorJS/kalshi-trades/resolve/5c622baffd0c8eeac8001ba05525803f544e4953"
-POLYMARKET = f"{HUB}/SII-WANGZJ/Polymarket_data/resolve/v2026-12-23/2026-12-23"
+POLYMARKET = f"{HUB}/SII-WANGZJ/Polymarket_data/resolve/v2026-12-24/2026-12-24"
 RAW = Path("data/raw")
 FIRST = datetime(2025, 8, 1, tzinfo=UTC).timestamp()
 LAST = datetime(2026, 2, 2, tzinfo=UTC).timestamp()
@@ -52,8 +53,7 @@ COLUMNS = [
 ]  # fmt: skip
 
 
-def fetch_kalshi() -> None:
-    out = RAW / "kalshi"
+def fetch_kalshi(out: Path = RAW / "kalshi", series: str = KALSHI_SERIES) -> None:
     out.mkdir(parents=True, exist_ok=True)
     for name, (shards, columns) in KALSHI_PARTS.items():
         for i in range(shards):
@@ -65,7 +65,7 @@ def fetch_kalshi() -> None:
                 urllib.request.urlretrieve(f"{KALSHI}/{name}-{i:04d}.parquet", full)
                 duckdb.execute(
                     f"COPY (SELECT {columns} FROM '{full}' WHERE regexp_matches(ticker, "
-                    f"'{KALSHI_SERIES}')) TO '{folder}/part.parquet'"
+                    f"'{series}')) TO '{folder}/part.parquet'"
                 )
                 (Path(folder) / "part.parquet").replace(target)
             print(f"kalshi {name} {i + 1}/{shards}", flush=True)
@@ -112,23 +112,23 @@ class RemoteFile(io.RawIOBase):
         raise OSError(f"could not read {self.url}")
 
 
-def fetch_polymarket() -> None:
-    out = RAW / "polymarket"
+MATCH_MARKETS = f"""regexp_matches(event_slug, '^({_LEAGUES.replace(" ", "|")})-.*{DATE}')
+    AND regexp_matches(slug, '({DATE}-[a-z0-9]+|-total-[1-4]pt5|-btts)$')
+    AND NOT regexp_matches(slug, 'spread|half|first|exact|corner')"""
+
+
+def fetch_polymarket(out: Path = RAW / "polymarket", wanted: str = MATCH_MARKETS) -> None:
+    """Every market that meets the SQL condition ``wanted``, with its trades."""
     (out / "trades").mkdir(parents=True, exist_ok=True)
     markets = out / "markets.parquet"
     if not markets.exists():
         with tempfile.TemporaryDirectory() as folder:
             full = Path(folder) / "full.parquet"
             urllib.request.urlretrieve(f"{POLYMARKET}/markets.parquet", full)
-            leagues = _LEAGUES.replace(" ", "|")
             duckdb.execute(
                 f"""COPY (
-                SELECT id, slug, event_slug, event_title, answer1, outcome_prices, end_date
-                FROM '{full}'
-                WHERE regexp_matches(event_slug, '^({leagues})-.*{DATE}')
-                  AND regexp_matches(slug, '({DATE}-[a-z0-9]+|-total-[1-4]pt5|-btts)$')
-                  AND NOT regexp_matches(slug, 'spread|half|first|exact|corner')
-                ) TO '{markets}'"""
+                SELECT id, slug, event_slug, event_title, answer1, answer2, outcome_prices, end_date
+                FROM '{full}' WHERE {wanted}) TO '{markets}'"""
             )
     ids = pq.read_table(markets, columns=["id"])["id"].combine_chunks()
     url = f"{POLYMARKET}/trades.parquet"

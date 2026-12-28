@@ -1,0 +1,1928 @@
+{
+ "label": "replay on recorded prices, not live trading",
+ "development": {
+  "rule": {
+   "min_profit": 0.04,
+   "max_gap": 0.12,
+   "max_spread": 0.05,
+   "max_age": 3600.0,
+   "cycle": 10.0,
+   "feed_delay": 3.0,
+   "hedge_delay": 2.0,
+   "hedge_slip": 0.0,
+   "participation": 0.5,
+   "max_unhedged": 500.0,
+   "max_match": 2000.0,
+   "maker_fee": 0.0175,
+   "taker_fee": 0.05,
+   "stop_before": 300.0,
+   "max_move": 0.12,
+   "watch": 14400.0
+  },
+  "chosen": {
+   "contracts_offered": 13097,
+   "matches_offered": 4709,
+   "fills": 1791,
+   "matches": 294,
+   "days": 181,
+   "contracts": 99745,
+   "hedged_share": 0.919,
+   "locked_profit": 3070.19,
+   "cost": 46912.14,
+   "profit": 3651.46,
+   "profit_at_close": 3520.78,
+   "return": 0.0778,
+   "ci95": [
+    0.0415,
+    0.1152
+   ],
+   "daily_sharpe": 5.65,
+   "sharpe_ci95": [
+    2.86,
+    8.47
+   ],
+   "days_won_lost": [
+    93,
+    7
+   ],
+   "winning_matches": 0.813,
+   "max_drawdown": 618.77,
+   "peak_capital": 6664.03,
+   "profit_without_best_5_days": 2346.63,
+   "by_group": {
+    "cbb spread": {
+     "fills": 7,
+     "matches": 2,
+     "days": 4,
+     "contracts": 612,
+     "hedged_share": 1.0,
+     "locked_profit": 9.5,
+     "cost": 245.21,
+     "profit": 9.5,
+     "profit_at_close": 9.5,
+     "return": 0.0387,
+     "ci95": [
+      0.038,
+      0.04
+     ],
+     "daily_sharpe": null,
+     "sharpe_ci95": null,
+     "days_won_lost": [
+      2,
+      0
+     ],
+     "winning_matches": 1.0,
+     "max_drawdown": 0.0,
+     "peak_capital": 390.9,
+     "profit_without_best_5_days": 0.0
+    },
+    "cbb total": {
+     "fills": 4,
+     "matches": 4,
+     "days": 19,
+     "contracts": 148,
+     "hedged_share": 0.5,
+     "locked_profit": -1.07,
+     "cost": 65.22,
+     "profit": 35.73,
+     "profit_at_close": -13.17,
+     "return": 0.5479,
+     "ci95": [
+      -0.2156,
+      0.9061
+     ],
+     "daily_sharpe": null,
+     "sharpe_ci95": null,
+     "days_won_lost": [
+      3,
+      1
+     ],
+     "winning_matches": 0.75,
+     "max_drawdown": 2.1,
+     "peak_capital": 48.86,
+     "profit_without_best_5_days": -2.1
+    },
+    "cbb winner": {
+     "fills": 128,
+     "matches": 20,
+     "days": 27,
+     "contracts": 4347,
+     "hedged_share": 0.9,
+     "locked_profit": 184.35,
+     "cost": 1530.35,
+     "profit": 73.87,
+     "profit_at_close": 175.19,
+     "return": 0.0483,
+     "ci95": [
+      -0.2315,
+      0.2005
+     ],
+     "daily_sharpe": 1.71,
+     "sharpe_ci95": [
+      -4.63,
+      10.31
+     ],
+     "days_won_lost": [
+      11,
+      3
+     ],
+     "winning_matches": 0.75,
+     "max_drawdown": 117.91,
+     "peak_capital": 949.78,
+     "profit_without_best_5_days": -114.57
+    },
+    "cfb spread": {
+     "fills": 1,
+     "matches": 1,
+     "days": 1,
+     "contracts": 35,
+     "hedged_share": 1.0,
+     "locked_profit": 2.22,
+     "cost": 12.04,
+     "profit": 2.22,
+     "profit_at_close": 2.22,
+     "return": 0.1841,
+     "ci95": [
+      0.1841,
+      0.1841
+     ],
+     "daily_sharpe": null,
+     "sharpe_ci95": null,
+     "days_won_lost": [
+      1,
+      0
+     ],
+     "winning_matches": 1.0,
+     "max_drawdown": 0.0,
+     "peak_capital": 32.78,
+     "profit_without_best_5_days": 0.0
+    },
+    "cfb total": {
+     "fills": 0
+    },
+    "cfb winner": {
+     "fills": 7,
+     "matches": 1,
+     "days": 1,
+     "contracts": 2000,
+     "hedged_share": 1.0,
+     "locked_profit": 98.09,
+     "cost": 1427.21,
+     "profit": 98.09,
+     "profit_at_close": 98.09,
+     "return": 0.0687,
+     "ci95": [
+      0.0687,
+      0.0687
+     ],
+     "daily_sharpe": null,
+     "sharpe_ci95": null,
+     "days_won_lost": [
+      1,
+      0
+     ],
+     "winning_matches": 1.0,
+     "max_drawdown": 0.0,
+     "peak_capital": 1901.91,
+     "profit_without_best_5_days": 0.0
+    },
+    "football spread": {
+     "fills": 63,
+     "matches": 6,
+     "days": 25,
+     "contracts": 2375,
+     "hedged_share": 1.0,
+     "locked_profit": 99.46,
+     "cost": 1097.89,
+     "profit": 99.46,
+     "profit_at_close": 99.46,
+     "return": 0.0906,
+     "ci95": [
+      0.0828,
+      0.1207
+     ],
+     "daily_sharpe": 3.9,
+     "sharpe_ci95": [
+      0.0,
+      7.12
+     ],
+     "days_won_lost": [
+      2,
+      0
+     ],
+     "winning_matches": 1.0,
+     "max_drawdown": 0.0,
+     "peak_capital": 2240.53,
+     "profit_without_best_5_days": 0.0
+    },
+    "football total": {
+     "fills": 76,
+     "matches": 24,
+     "days": 73,
+     "contracts": 5904,
+     "hedged_share": 0.736,
+     "locked_profit": 223.53,
+     "cost": 3065.27,
+     "profit": 213.23,
+     "profit_at_close": 346.49,
+     "return": 0.0696,
+     "ci95": [
+      -0.1734,
+      0.3065
+     ],
+     "daily_sharpe": 1.16,
+     "sharpe_ci95": [
+      -2.84,
+      5.38
+     ],
+     "days_won_lost": [
+      12,
+      1
+     ],
+     "winning_matches": 0.917,
+     "max_drawdown": 271.67,
+     "peak_capital": 962.67,
+     "profit_without_best_5_days": -250.98
+    },
+    "football winner": {
+     "fills": 610,
+     "matches": 86,
+     "days": 160,
+     "contracts": 41395,
+     "hedged_share": 0.905,
+     "locked_profit": 1554.52,
+     "cost": 20992.99,
+     "profit": 2367.49,
+     "profit_at_close": 1713.28,
+     "return": 0.1128,
+     "ci95": [
+      0.0764,
+      0.1533
+     ],
+     "daily_sharpe": 6.79,
+     "sharpe_ci95": [
+      5.46,
+      8.19
+     ],
+     "days_won_lost": [
+      50,
+      1
+     ],
+     "winning_matches": 0.942,
+     "max_drawdown": 10.83,
+     "peak_capital": 3457.75,
+     "profit_without_best_5_days": 1384.59
+    },
+    "mlb total": {
+     "fills": 31,
+     "matches": 4,
+     "days": 29,
+     "contracts": 1376,
+     "hedged_share": 0.411,
+     "locked_profit": 30.06,
+     "cost": 544.66,
+     "profit": -260.67,
+     "profit_at_close": 186.6,
+     "return": -0.4786,
+     "ci95": [
+      -0.8601,
+      0.0937
+     ],
+     "daily_sharpe": -4.7,
+     "sharpe_ci95": [
+      -8.28,
+      4.98
+     ],
+     "days_won_lost": [
+      1,
+      3
+     ],
+     "winning_matches": 0.25,
+     "max_drawdown": 278.43,
+     "peak_capital": 393.24,
+     "profit_without_best_5_days": -278.43
+    },
+    "mlb winner": {
+     "fills": 170,
+     "matches": 26,
+     "days": 93,
+     "contracts": 12624,
+     "hedged_share": 0.946,
+     "locked_profit": 102.21,
+     "cost": 5357.56,
+     "profit": 459.81,
+     "profit_at_close": 134.71,
+     "return": 0.0858,
+     "ci95": [
+      -0.0336,
+      0.2339
+     ],
+     "daily_sharpe": 2.39,
+     "sharpe_ci95": [
+      -1.43,
+      5.11
+     ],
+     "days_won_lost": [
+      17,
+      3
+     ],
+     "winning_matches": 0.885,
+     "max_drawdown": 229.5,
+     "peak_capital": 2534.08,
+     "profit_without_best_5_days": -162.23
+    },
+    "nba spread": {
+     "fills": 21,
+     "matches": 6,
+     "days": 33,
+     "contracts": 2019,
+     "hedged_share": 0.742,
+     "locked_profit": 14.06,
+     "cost": 954.34,
+     "profit": -228.29,
+     "profit_at_close": 8.47,
+     "return": -0.2392,
+     "ci95": [
+      -0.4791,
+      0.0624
+     ],
+     "daily_sharpe": -3.12,
+     "sharpe_ci95": [
+      -6.34,
+      5.09
+     ],
+     "days_won_lost": [
+      3,
+      3
+     ],
+     "winning_matches": 0.5,
+     "max_drawdown": 249.29,
+     "peak_capital": 772.04,
+     "profit_without_best_5_days": -252.83
+    },
+    "nba total": {
+     "fills": 21,
+     "matches": 6,
+     "days": 32,
+     "contracts": 701,
+     "hedged_share": 0.884,
+     "locked_profit": 21.81,
+     "cost": 301.2,
+     "profit": 54.19,
+     "profit_at_close": 27.8,
+     "return": 0.1799,
+     "ci95": [
+      -0.052,
+      0.7529
+     ],
+     "daily_sharpe": 4.64,
+     "sharpe_ci95": [
+      -5.39,
+      7.92
+     ],
+     "days_won_lost": [
+      4,
+      2
+     ],
+     "winning_matches": 0.667,
+     "max_drawdown": 1.5,
+     "peak_capital": 514.43,
+     "profit_without_best_5_days": -1.55
+    },
+    "nba winner": {
+     "fills": 599,
+     "matches": 95,
+     "days": 51,
+     "contracts": 24145,
+     "hedged_share": 1.0,
+     "locked_profit": 671.96,
+     "cost": 10389.76,
+     "profit": 671.96,
+     "profit_at_close": 671.96,
+     "return": 0.0647,
+     "ci95": [
+      0.0194,
+      0.1276
+     ],
+     "daily_sharpe": 6.2,
+     "sharpe_ci95": [
+      3.51,
+      10.02
+     ],
+     "days_won_lost": [
+      27,
+      5
+     ],
+     "winning_matches": 0.716,
+     "max_drawdown": 61.38,
+     "peak_capital": 5618.8,
+     "profit_without_best_5_days": 152.14
+    },
+    "nfl spread": {
+     "fills": 8,
+     "matches": 3,
+     "days": 30,
+     "contracts": 632,
+     "hedged_share": 1.0,
+     "locked_profit": 21.95,
+     "cost": 257.9,
+     "profit": 21.95,
+     "profit_at_close": 21.95,
+     "return": 0.0851,
+     "ci95": [
+      0.0813,
+      0.1203
+     ],
+     "daily_sharpe": 4.1,
+     "sharpe_ci95": [
+      0.0,
+      7.37
+     ],
+     "days_won_lost": [
+      3,
+      0
+     ],
+     "winning_matches": 1.0,
+     "max_drawdown": 0.0,
+     "peak_capital": 534.41,
+     "profit_without_best_5_days": 0.0
+    },
+    "nfl total": {
+     "fills": 1,
+     "matches": 1,
+     "days": 1,
+     "contracts": 76,
+     "hedged_share": 1.0,
+     "locked_profit": 4.59,
+     "cost": 32.24,
+     "profit": 4.59,
+     "profit_at_close": 4.59,
+     "return": 0.1422,
+     "ci95": [
+      0.1422,
+      0.1422
+     ],
+     "daily_sharpe": null,
+     "sharpe_ci95": null,
+     "days_won_lost": [
+      1,
+      0
+     ],
+     "winning_matches": 1.0,
+     "max_drawdown": 0.0,
+     "peak_capital": 71.41,
+     "profit_without_best_5_days": 0.0
+    },
+    "nfl winner": {
+     "fills": 0
+    },
+    "nhl spread": {
+     "fills": 0
+    },
+    "nhl total": {
+     "fills": 2,
+     "matches": 2,
+     "days": 2,
+     "contracts": 64,
+     "hedged_share": 0.859,
+     "locked_profit": 2.37,
+     "cost": 30.17,
+     "profit": -2.25,
+     "profit_at_close": 3.06,
+     "return": -0.0747,
+     "ci95": [
+      -1.0,
+      0.093
+     ],
+     "daily_sharpe": null,
+     "sharpe_ci95": null,
+     "days_won_lost": [
+      1,
+      1
+     ],
+     "winning_matches": 0.5,
+     "max_drawdown": 4.63,
+     "peak_capital": 57.25,
+     "profit_without_best_5_days": 0.0
+    },
+    "nhl winner": {
+     "fills": 42,
+     "matches": 20,
+     "days": 17,
+     "contracts": 1292,
+     "hedged_share": 1.0,
+     "locked_profit": 30.58,
+     "cost": 608.13,
+     "profit": 30.58,
+     "profit_at_close": 30.58,
+     "return": 0.0503,
+     "ci95": [
+      0.0009,
+      0.0783
+     ],
+     "daily_sharpe": null,
+     "sharpe_ci95": null,
+     "days_won_lost": [
+      11,
+      3
+     ],
+     "winning_matches": 0.7,
+     "max_drawdown": 3.48,
+     "peak_capital": 763.38,
+     "profit_without_best_5_days": -4.1
+    }
+   }
+  },
+  "variants": {
+   "profit 0.01": {
+    "fills": 4659,
+    "matches": 604,
+    "days": 184,
+    "contracts": 259411,
+    "hedged_share": 0.905,
+    "locked_profit": 273.94,
+    "cost": 129051.1,
+    "profit": 1464.72,
+    "profit_at_close": 849.09,
+    "return": 0.0113,
+    "ci95": [
+     -0.0098,
+     0.033
+    ],
+    "daily_sharpe": 1.69,
+    "sharpe_ci95": [
+     -1.12,
+     4.41
+    ],
+    "days_won_lost": [
+     95,
+     49
+    ],
+    "winning_matches": 0.627,
+    "max_drawdown": 1742.78,
+    "peak_capital": 16400.04,
+    "profit_without_best_5_days": -2.06
+   },
+   "profit 0.02": {
+    "fills": 2998,
+    "matches": 412,
+    "days": 184,
+    "contracts": 153034,
+    "hedged_share": 0.908,
+    "locked_profit": 1401.33,
+    "cost": 74196.95,
+    "profit": 2752.99,
+    "profit_at_close": 1889.01,
+    "return": 0.0371,
+    "ci95": [
+     0.005,
+     0.0698
+    ],
+    "daily_sharpe": 3.67,
+    "sharpe_ci95": [
+     0.91,
+     6.85
+    ],
+    "days_won_lost": [
+     103,
+     19
+    ],
+    "winning_matches": 0.752,
+    "max_drawdown": 1313.92,
+    "peak_capital": 11172.77,
+    "profit_without_best_5_days": 1460.0
+   },
+   "profit 0.03": {
+    "fills": 2274,
+    "matches": 337,
+    "days": 182,
+    "contracts": 117366,
+    "hedged_share": 0.91,
+    "locked_profit": 2452.95,
+    "cost": 56237.68,
+    "profit": 3407.11,
+    "profit_at_close": 2944.29,
+    "return": 0.0606,
+    "ci95": [
+     0.0249,
+     0.0955
+    ],
+    "daily_sharpe": 5.0,
+    "sharpe_ci95": [
+     2.23,
+     7.87
+    ],
+    "days_won_lost": [
+     94,
+     14
+    ],
+    "winning_matches": 0.774,
+    "max_drawdown": 852.44,
+    "peak_capital": 7629.2,
+    "profit_without_best_5_days": 2093.83
+   },
+   "profit 0.05": {
+    "fills": 1450,
+    "matches": 247,
+    "days": 181,
+    "contracts": 83589,
+    "hedged_share": 0.917,
+    "locked_profit": 3068.26,
+    "cost": 40062.71,
+    "profit": 3715.55,
+    "profit_at_close": 3549.01,
+    "return": 0.0927,
+    "ci95": [
+     0.0531,
+     0.1315
+    ],
+    "daily_sharpe": 5.85,
+    "sharpe_ci95": [
+     3.26,
+     8.32
+    ],
+    "days_won_lost": [
+     90,
+     6
+    ],
+    "winning_matches": 0.874,
+    "max_drawdown": 503.84,
+    "peak_capital": 5459.71,
+    "profit_without_best_5_days": 2403.77
+   },
+   "every 5 s": {
+    "fills": 1769,
+    "matches": 295,
+    "days": 181,
+    "contracts": 98152,
+    "hedged_share": 0.917,
+    "locked_profit": 3075.19,
+    "cost": 46360.6,
+    "profit": 3656.02,
+    "profit_at_close": 3525.53,
+    "return": 0.0789,
+    "ci95": [
+     0.0409,
+     0.1171
+    ],
+    "daily_sharpe": 5.66,
+    "sharpe_ci95": [
+     2.91,
+     8.42
+    ],
+    "days_won_lost": [
+     92,
+     8
+    ],
+    "winning_matches": 0.814,
+    "max_drawdown": 612.94,
+    "peak_capital": 5746.61,
+    "profit_without_best_5_days": 2349.49
+   },
+   "every 30 s": {
+    "fills": 1826,
+    "matches": 296,
+    "days": 181,
+    "contracts": 104130,
+    "hedged_share": 0.922,
+    "locked_profit": 2683.66,
+    "cost": 49251.99,
+    "profit": 3264.92,
+    "profit_at_close": 3134.24,
+    "return": 0.0663,
+    "ci95": [
+     0.0261,
+     0.1051
+    ],
+    "daily_sharpe": 4.71,
+    "sharpe_ci95": [
+     1.82,
+     7.85
+    ],
+    "days_won_lost": [
+     91,
+     10
+    ],
+    "winning_matches": 0.811,
+    "max_drawdown": 953.19,
+    "peak_capital": 7265.96,
+    "profit_without_best_5_days": 1963.69
+   },
+   "every 60 s": {
+    "fills": 1883,
+    "matches": 295,
+    "days": 181,
+    "contracts": 109805,
+    "hedged_share": 0.926,
+    "locked_profit": 2563.1,
+    "cost": 52046.53,
+    "profit": 3131.88,
+    "profit_at_close": 3011.54,
+    "return": 0.0602,
+    "ci95": [
+     0.0237,
+     0.0965
+    ],
+    "daily_sharpe": 4.63,
+    "sharpe_ci95": [
+     1.8,
+     7.74
+    ],
+    "days_won_lost": [
+     89,
+     12
+    ],
+    "winning_matches": 0.803,
+    "max_drawdown": 864.67,
+    "peak_capital": 7255.89,
+    "profit_without_best_5_days": 1890.43
+   },
+   "hedge after 30 s": {
+    "fills": 1784,
+    "matches": 294,
+    "days": 181,
+    "contracts": 97881,
+    "hedged_share": 0.906,
+    "locked_profit": 2861.36,
+    "cost": 45586.49,
+    "profit": 3660.44,
+    "profit_at_close": 3364.62,
+    "return": 0.0803,
+    "ci95": [
+     0.0398,
+     0.1222
+    ],
+    "daily_sharpe": 5.46,
+    "sharpe_ci95": [
+     2.72,
+     8.2
+    ],
+    "days_won_lost": [
+     92,
+     8
+    ],
+    "winning_matches": 0.83,
+    "max_drawdown": 633.38,
+    "peak_capital": 6579.21,
+    "profit_without_best_5_days": 2284.97
+   },
+   "hedge after 5 min": {
+    "fills": 1774,
+    "matches": 294,
+    "days": 181,
+    "contracts": 96350,
+    "hedged_share": 0.892,
+    "locked_profit": 2550.7,
+    "cost": 44605.93,
+    "profit": 3574.81,
+    "profit_at_close": 3113.42,
+    "return": 0.0801,
+    "ci95": [
+     0.0358,
+     0.1247
+    ],
+    "daily_sharpe": 4.85,
+    "sharpe_ci95": [
+     1.97,
+     7.87
+    ],
+    "days_won_lost": [
+     90,
+     10
+    ],
+    "winning_matches": 0.816,
+    "max_drawdown": 852.42,
+    "peak_capital": 6603.07,
+    "profit_without_best_5_days": 2152.77
+   },
+   "hedge 1 cent worse": {
+    "fills": 1791,
+    "matches": 294,
+    "days": 181,
+    "contracts": 99745,
+    "hedged_share": 0.919,
+    "locked_profit": 2153.82,
+    "cost": 46912.14,
+    "profit": 2735.09,
+    "profit_at_close": 2604.41,
+    "return": 0.0583,
+    "ci95": [
+     0.0221,
+     0.0951
+    ],
+    "daily_sharpe": 4.45,
+    "sharpe_ci95": [
+     1.55,
+     7.59
+    ],
+    "days_won_lost": [
+     88,
+     12
+    ],
+    "winning_matches": 0.779,
+    "max_drawdown": 723.98,
+    "peak_capital": 6731.95,
+    "profit_without_best_5_days": 1526.71
+   },
+   "hedge 2 cents worse": {
+    "fills": 1791,
+    "matches": 294,
+    "days": 181,
+    "contracts": 99745,
+    "hedged_share": 0.919,
+    "locked_profit": 1237.45,
+    "cost": 46912.14,
+    "profit": 1818.72,
+    "profit_at_close": 1688.04,
+    "return": 0.0388,
+    "ci95": [
+     0.0024,
+     0.0753
+    ],
+    "daily_sharpe": 3.04,
+    "sharpe_ci95": [
+     0.14,
+     6.47
+    ],
+    "days_won_lost": [
+     82,
+     18
+    ],
+    "winning_matches": 0.738,
+    "max_drawdown": 832.38,
+    "peak_capital": 6799.87,
+    "profit_without_best_5_days": 686.67
+   },
+   "a quarter of each trade": {
+    "fills": 1876,
+    "matches": 276,
+    "days": 181,
+    "contracts": 62684,
+    "hedged_share": 0.899,
+    "locked_profit": 1799.4,
+    "cost": 29277.27,
+    "profit": 2134.62,
+    "profit_at_close": 2174.33,
+    "return": 0.0729,
+    "ci95": [
+     0.0173,
+     0.1264
+    ],
+    "daily_sharpe": 4.02,
+    "sharpe_ci95": [
+     1.15,
+     7.16
+    ],
+    "days_won_lost": [
+     86,
+     9
+    ],
+    "winning_matches": 0.808,
+    "max_drawdown": 593.32,
+    "peak_capital": 3694.13,
+    "profit_without_best_5_days": 1049.26
+   },
+   "no fee on Polymarket": {
+    "fills": 2212,
+    "matches": 332,
+    "days": 182,
+    "contracts": 114230,
+    "hedged_share": 0.908,
+    "locked_profit": 3626.52,
+    "cost": 54288.22,
+    "profit": 4589.08,
+    "profit_at_close": 4126.26,
+    "return": 0.0845,
+    "ci95": [
+     0.0478,
+     0.1219
+    ],
+    "daily_sharpe": 6.41,
+    "sharpe_ci95": [
+     3.77,
+     9.01
+    ],
+    "days_won_lost": [
+     97,
+     11
+    ],
+    "winning_matches": 0.819,
+    "max_drawdown": 661.63,
+    "peak_capital": 7334.28,
+    "profit_without_best_5_days": 3178.6
+   },
+   "match limit 500": {
+    "fills": 1283,
+    "matches": 294,
+    "days": 181,
+    "contracts": 54191,
+    "hedged_share": 0.929,
+    "locked_profit": 1735.53,
+    "cost": 25964.41,
+    "profit": 2120.37,
+    "profit_at_close": 1975.35,
+    "return": 0.0817,
+    "ci95": [
+     0.0513,
+     0.1121
+    ],
+    "daily_sharpe": 6.27,
+    "sharpe_ci95": [
+     3.96,
+     8.54
+    ],
+    "days_won_lost": [
+     92,
+     8
+    ],
+    "winning_matches": 0.827,
+    "max_drawdown": 237.23,
+    "peak_capital": 4223.88,
+    "profit_without_best_5_days": 1317.95
+   },
+   "match limit 1000": {
+    "fills": 1595,
+    "matches": 294,
+    "days": 181,
+    "contracts": 78162,
+    "hedged_share": 0.919,
+    "locked_profit": 2505.29,
+    "cost": 37271.15,
+    "profit": 2855.31,
+    "profit_at_close": 2862.36,
+    "return": 0.0766,
+    "ci95": [
+     0.0394,
+     0.1132
+    ],
+    "daily_sharpe": 5.18,
+    "sharpe_ci95": [
+     2.42,
+     8.06
+    ],
+    "days_won_lost": [
+     92,
+     8
+    ],
+    "winning_matches": 0.816,
+    "max_drawdown": 493.07,
+    "peak_capital": 5638.5,
+    "profit_without_best_5_days": 1636.88
+   },
+   "no stop after a move": {
+    "fills": 1943,
+    "matches": 297,
+    "days": 181,
+    "contracts": 106014,
+    "hedged_share": 0.911,
+    "locked_profit": 3065.74,
+    "cost": 49337.84,
+    "profit": 3727.87,
+    "profit_at_close": 3625.73,
+    "return": 0.0756,
+    "ci95": [
+     0.0388,
+     0.1126
+    ],
+    "daily_sharpe": 5.58,
+    "sharpe_ci95": [
+     2.78,
+     8.43
+    ],
+    "days_won_lost": [
+     91,
+     9
+    ],
+    "winning_matches": 0.811,
+    "max_drawdown": 782.36,
+    "peak_capital": 7097.18,
+    "profit_without_best_5_days": 2449.16
+   },
+   "no match limit": {
+    "fills": 2015,
+    "matches": 294,
+    "days": 181,
+    "contracts": 117404,
+    "hedged_share": 0.925,
+    "locked_profit": 3558.08,
+    "cost": 55060.05,
+    "profit": 4136.02,
+    "profit_at_close": 3893.83,
+    "return": 0.0751,
+    "ci95": [
+     0.0369,
+     0.1132
+    ],
+    "daily_sharpe": 5.27,
+    "sharpe_ci95": [
+     2.56,
+     7.99
+    ],
+    "days_won_lost": [
+     93,
+     7
+    ],
+    "winning_matches": 0.813,
+    "max_drawdown": 745.43,
+    "peak_capital": 7663.25,
+    "profit_without_best_5_days": 2396.05
+   }
+  }
+ },
+ "test": {
+  "rule": {
+   "min_profit": 0.04,
+   "max_gap": 0.12,
+   "max_spread": 0.05,
+   "max_age": 3600.0,
+   "cycle": 10.0,
+   "feed_delay": 3.0,
+   "hedge_delay": 2.0,
+   "hedge_slip": 0.0,
+   "participation": 0.5,
+   "max_unhedged": 500.0,
+   "max_match": 2000.0,
+   "maker_fee": 0.0175,
+   "taker_fee": 0.05,
+   "stop_before": 300.0,
+   "max_move": 0.12,
+   "watch": 14400.0
+  },
+  "chosen": {
+   "contracts_offered": 7508,
+   "matches_offered": 3150,
+   "fills": 1511,
+   "matches": 325,
+   "days": 60,
+   "contracts": 87317,
+   "hedged_share": 0.922,
+   "locked_profit": 1916.24,
+   "cost": 42181.66,
+   "profit": 1930.39,
+   "profit_at_close": 2109.02,
+   "return": 0.0458,
+   "ci95": [
+    0.0145,
+    0.0775
+   ],
+   "daily_sharpe": 8.28,
+   "sharpe_ci95": [
+    3.4,
+    13.81
+   ],
+   "days_won_lost": [
+    51,
+    7
+   ],
+   "winning_matches": 0.825,
+   "max_drawdown": 232.86,
+   "peak_capital": 6652.66,
+   "profit_without_best_5_days": 940.25,
+   "by_group": {
+    "cbb spread": {
+     "fills": 86,
+     "matches": 13,
+     "days": 50,
+     "contracts": 5377,
+     "hedged_share": 0.47,
+     "locked_profit": 47.79,
+     "cost": 2488.07,
+     "profit": -712.13,
+     "profit_at_close": 167.97,
+     "return": -0.2862,
+     "ci95": [
+      -0.5398,
+      -0.0671
+     ],
+     "daily_sharpe": -5.11,
+     "sharpe_ci95": [
+      -7.87,
+      -1.38
+     ],
+     "days_won_lost": [
+      3,
+      6
+     ],
+     "winning_matches": 0.462,
+     "max_drawdown": 712.13,
+     "peak_capital": 1257.6,
+     "profit_without_best_5_days": -783.92
+    },
+    "cbb total": {
+     "fills": 42,
+     "matches": 14,
+     "days": 36,
+     "contracts": 3163,
+     "hedged_share": 0.694,
+     "locked_profit": 58.46,
+     "cost": 1425.35,
+     "profit": 132.41,
+     "profit_at_close": 19.21,
+     "return": 0.0929,
+     "ci95": [
+      -0.4096,
+      0.5153
+     ],
+     "daily_sharpe": 1.42,
+     "sharpe_ci95": [
+      -6.76,
+      5.52
+     ],
+     "days_won_lost": [
+      5,
+      4
+     ],
+     "winning_matches": 0.571,
+     "max_drawdown": 169.31,
+     "peak_capital": 827.83,
+     "profit_without_best_5_days": -169.32
+    },
+    "cbb winner": {
+     "fills": 412,
+     "matches": 75,
+     "days": 59,
+     "contracts": 26149,
+     "hedged_share": 0.932,
+     "locked_profit": 291.13,
+     "cost": 12321.28,
+     "profit": 778.95,
+     "profit_at_close": 344.11,
+     "return": 0.0632,
+     "ci95": [
+      0.0031,
+      0.1294
+     ],
+     "daily_sharpe": 4.33,
+     "sharpe_ci95": [
+      -0.26,
+      7.63
+     ],
+     "days_won_lost": [
+      20,
+      10
+     ],
+     "winning_matches": 0.627,
+     "max_drawdown": 160.72,
+     "peak_capital": 5466.93,
+     "profit_without_best_5_days": -77.93
+    },
+    "cfb spread": {
+     "fills": 19,
+     "matches": 2,
+     "days": 5,
+     "contracts": 2062,
+     "hedged_share": 1.0,
+     "locked_profit": 45.51,
+     "cost": 829.72,
+     "profit": 45.51,
+     "profit_at_close": 45.51,
+     "return": 0.0549,
+     "ci95": [
+      0.0544,
+      0.0706
+     ],
+     "daily_sharpe": null,
+     "sharpe_ci95": null,
+     "days_won_lost": [
+      2,
+      0
+     ],
+     "winning_matches": 1.0,
+     "max_drawdown": 0.0,
+     "peak_capital": 1956.0,
+     "profit_without_best_5_days": 0.0
+    },
+    "cfb total": {
+     "fills": 2,
+     "matches": 1,
+     "days": 1,
+     "contracts": 51,
+     "hedged_share": 1.0,
+     "locked_profit": 1.78,
+     "cost": 16.0,
+     "profit": 1.78,
+     "profit_at_close": 1.78,
+     "return": 0.1113,
+     "ci95": [
+      0.1113,
+      0.1113
+     ],
+     "daily_sharpe": null,
+     "sharpe_ci95": null,
+     "days_won_lost": [
+      1,
+      0
+     ],
+     "winning_matches": 1.0,
+     "max_drawdown": 0.0,
+     "peak_capital": 49.22,
+     "profit_without_best_5_days": 0.0
+    },
+    "cfb winner": {
+     "fills": 0
+    },
+    "football spread": {
+     "fills": 36,
+     "matches": 9,
+     "days": 40,
+     "contracts": 2841,
+     "hedged_share": 0.834,
+     "locked_profit": 104.9,
+     "cost": 1704.11,
+     "profit": 285.43,
+     "profit_at_close": 134.18,
+     "return": 0.1675,
+     "ci95": [
+      0.0782,
+      0.2649
+     ],
+     "daily_sharpe": 4.6,
+     "sharpe_ci95": [
+      3.03,
+      7.32
+     ],
+     "days_won_lost": [
+      7,
+      0
+     ],
+     "winning_matches": 1.0,
+     "max_drawdown": 0.0,
+     "peak_capital": 1812.84,
+     "profit_without_best_5_days": 0.19
+    },
+    "football total": {
+     "fills": 3,
+     "matches": 2,
+     "days": 2,
+     "contracts": 190,
+     "hedged_share": 1.0,
+     "locked_profit": 10.67,
+     "cost": 59.81,
+     "profit": 10.67,
+     "profit_at_close": 10.67,
+     "return": 0.1785,
+     "ci95": [
+      0.1425,
+      0.1987
+     ],
+     "daily_sharpe": null,
+     "sharpe_ci95": null,
+     "days_won_lost": [
+      2,
+      0
+     ],
+     "winning_matches": 1.0,
+     "max_drawdown": 0.0,
+     "peak_capital": 114.39,
+     "profit_without_best_5_days": 0.0
+    },
+    "nba spread": {
+     "fills": 46,
+     "matches": 9,
+     "days": 57,
+     "contracts": 6619,
+     "hedged_share": 1.0,
+     "locked_profit": 251.72,
+     "cost": 2752.32,
+     "profit": 251.72,
+     "profit_at_close": 251.72,
+     "return": 0.0915,
+     "ci95": [
+      0.0682,
+      0.1209
+     ],
+     "daily_sharpe": 5.14,
+     "sharpe_ci95": [
+      2.93,
+      7.5
+     ],
+     "days_won_lost": [
+      8,
+      0
+     ],
+     "winning_matches": 0.889,
+     "max_drawdown": 0.0,
+     "peak_capital": 1943.64,
+     "profit_without_best_5_days": 2.14
+    },
+    "nba total": {
+     "fills": 5,
+     "matches": 4,
+     "days": 42,
+     "contracts": 232,
+     "hedged_share": 1.0,
+     "locked_profit": 3.11,
+     "cost": 100.76,
+     "profit": 3.11,
+     "profit_at_close": 3.11,
+     "return": 0.0308,
+     "ci95": [
+      -0.1113,
+      0.1242
+     ],
+     "daily_sharpe": 1.28,
+     "sharpe_ci95": [
+      -4.42,
+      5.7
+     ],
+     "days_won_lost": [
+      2,
+      2
+     ],
+     "winning_matches": 0.5,
+     "max_drawdown": 4.07,
+     "peak_capital": 116.64,
+     "profit_without_best_5_days": -4.45
+    },
+    "nba winner": {
+     "fills": 739,
+     "matches": 167,
+     "days": 60,
+     "contracts": 37234,
+     "hedged_share": 1.0,
+     "locked_profit": 1026.99,
+     "cost": 18936.08,
+     "profit": 1026.99,
+     "profit_at_close": 1026.99,
+     "return": 0.0542,
+     "ci95": [
+      0.0372,
+      0.0701
+     ],
+     "daily_sharpe": 10.19,
+     "sharpe_ci95": [
+      7.21,
+      13.34
+     ],
+     "days_won_lost": [
+      50,
+      5
+     ],
+     "winning_matches": 0.904,
+     "max_drawdown": 50.17,
+     "peak_capital": 4195.23,
+     "profit_without_best_5_days": 504.49
+    },
+    "nfl spread": {
+     "fills": 0
+    },
+    "nfl total": {
+     "fills": 0
+    },
+    "nfl winner": {
+     "fills": 0
+    },
+    "nhl total": {
+     "fills": 16,
+     "matches": 1,
+     "days": 1,
+     "contracts": 921,
+     "hedged_share": 0.153,
+     "locked_profit": 1.97,
+     "cost": 419.03,
+     "profit": 33.75,
+     "profit_at_close": 31.57,
+     "return": 0.0805,
+     "ci95": [
+      0.0805,
+      0.0805
+     ],
+     "daily_sharpe": null,
+     "sharpe_ci95": null,
+     "days_won_lost": [
+      1,
+      0
+     ],
+     "winning_matches": 1.0,
+     "max_drawdown": 0.0,
+     "peak_capital": 492.25,
+     "profit_without_best_5_days": 0.0
+    },
+    "nhl winner": {
+     "fills": 105,
+     "matches": 45,
+     "days": 48,
+     "contracts": 2478,
+     "hedged_share": 1.0,
+     "locked_profit": 72.21,
+     "cost": 1129.13,
+     "profit": 72.21,
+     "profit_at_close": 72.21,
+     "return": 0.0639,
+     "ci95": [
+      0.0381,
+      0.0864
+     ],
+     "daily_sharpe": 6.22,
+     "sharpe_ci95": [
+      4.53,
+      9.45
+     ],
+     "days_won_lost": [
+      24,
+      2
+     ],
+     "winning_matches": 0.911,
+     "max_drawdown": 0.69,
+     "peak_capital": 719.93,
+     "profit_without_best_5_days": 12.04
+    }
+   }
+  },
+  "variants": {
+   "profit 0.01": {
+    "fills": 4942,
+    "matches": 812,
+    "days": 60,
+    "contracts": 278073,
+    "hedged_share": 0.859,
+    "locked_profit": -1686.64,
+    "cost": 142983.55,
+    "profit": -4461.38,
+    "profit_at_close": -1216.69,
+    "return": -0.0312,
+    "ci95": [
+     -0.0575,
+     -0.0055
+    ],
+    "daily_sharpe": -5.81,
+    "sharpe_ci95": [
+     -10.49,
+     -1.15
+    ],
+    "days_won_lost": [
+     21,
+     39
+    ],
+    "winning_matches": 0.442,
+    "max_drawdown": 5316.63,
+    "peak_capital": 17197.6,
+    "profit_without_best_5_days": -6253.47
+   },
+   "profit 0.02": {
+    "fills": 2972,
+    "matches": 548,
+    "days": 60,
+    "contracts": 164046,
+    "hedged_share": 0.883,
+    "locked_profit": 381.0,
+    "cost": 83209.27,
+    "profit": -713.36,
+    "profit_at_close": 785.76,
+    "return": -0.0086,
+    "ci95": [
+     -0.0398,
+     0.0218
+    ],
+    "daily_sharpe": -1.37,
+    "sharpe_ci95": [
+     -5.92,
+     3.76
+    ],
+    "days_won_lost": [
+     32,
+     27
+    ],
+    "winning_matches": 0.586,
+    "max_drawdown": 1746.67,
+    "peak_capital": 11553.47,
+    "profit_without_best_5_days": -2176.81
+   },
+   "profit 0.03": {
+    "fills": 2032,
+    "matches": 412,
+    "days": 60,
+    "contracts": 111040,
+    "hedged_share": 0.902,
+    "locked_profit": 1262.92,
+    "cost": 55208.38,
+    "profit": 583.77,
+    "profit_at_close": 1403.26,
+    "return": 0.0106,
+    "ci95": [
+     -0.0222,
+     0.0418
+    ],
+    "daily_sharpe": 1.6,
+    "sharpe_ci95": [
+     -3.05,
+     7.44
+    ],
+    "days_won_lost": [
+     41,
+     18
+    ],
+    "winning_matches": 0.714,
+    "max_drawdown": 568.68,
+    "peak_capital": 8372.62,
+    "profit_without_best_5_days": -556.38
+   },
+   "profit 0.05": {
+    "fills": 1227,
+    "matches": 267,
+    "days": 60,
+    "contracts": 76308,
+    "hedged_share": 0.916,
+    "locked_profit": 2354.66,
+    "cost": 35133.27,
+    "profit": 2493.78,
+    "profit_at_close": 2595.89,
+    "return": 0.071,
+    "ci95": [
+     0.0303,
+     0.1109
+    ],
+    "daily_sharpe": 9.37,
+    "sharpe_ci95": [
+     4.84,
+     14.37
+    ],
+    "days_won_lost": [
+     51,
+     5
+    ],
+    "winning_matches": 0.835,
+    "max_drawdown": 223.86,
+    "peak_capital": 6378.15,
+    "profit_without_best_5_days": 1326.01
+   },
+   "every 5 s": {
+    "fills": 1496,
+    "matches": 326,
+    "days": 60,
+    "contracts": 86859,
+    "hedged_share": 0.921,
+    "locked_profit": 1931.71,
+    "cost": 41827.49,
+    "profit": 1926.69,
+    "profit_at_close": 2131.6,
+    "return": 0.0461,
+    "ci95": [
+     0.0136,
+     0.0783
+    ],
+    "daily_sharpe": 8.26,
+    "sharpe_ci95": [
+     3.5,
+     13.73
+    ],
+    "days_won_lost": [
+     51,
+     7
+    ],
+    "winning_matches": 0.822,
+    "max_drawdown": 221.92,
+    "peak_capital": 6569.3,
+    "profit_without_best_5_days": 936.85
+   },
+   "every 30 s": {
+    "fills": 1558,
+    "matches": 329,
+    "days": 60,
+    "contracts": 88372,
+    "hedged_share": 0.929,
+    "locked_profit": 1805.35,
+    "cost": 42803.12,
+    "profit": 1720.47,
+    "profit_at_close": 1968.62,
+    "return": 0.0402,
+    "ci95": [
+     0.0069,
+     0.0732
+    ],
+    "daily_sharpe": 7.17,
+    "sharpe_ci95": [
+     2.26,
+     13.09
+    ],
+    "days_won_lost": [
+     49,
+     9
+    ],
+    "winning_matches": 0.802,
+    "max_drawdown": 235.89,
+    "peak_capital": 6997.18,
+    "profit_without_best_5_days": 767.53
+   },
+   "every 60 s": {
+    "fills": 1692,
+    "matches": 333,
+    "days": 60,
+    "contracts": 99678,
+    "hedged_share": 0.938,
+    "locked_profit": 1325.45,
+    "cost": 49053.19,
+    "profit": 1291.11,
+    "profit_at_close": 1487.4,
+    "return": 0.0263,
+    "ci95": [
+     -0.0044,
+     0.0564
+    ],
+    "daily_sharpe": 5.3,
+    "sharpe_ci95": [
+     0.47,
+     10.71
+    ],
+    "days_won_lost": [
+     46,
+     11
+    ],
+    "winning_matches": 0.769,
+    "max_drawdown": 241.03,
+    "peak_capital": 7006.96,
+    "profit_without_best_5_days": 358.46
+   },
+   "hedge after 30 s": {
+    "fills": 1510,
+    "matches": 325,
+    "days": 60,
+    "contracts": 86753,
+    "hedged_share": 0.907,
+    "locked_profit": 1628.98,
+    "cost": 42017.07,
+    "profit": 1959.16,
+    "profit_at_close": 1874.66,
+    "return": 0.0466,
+    "ci95": [
+     0.0122,
+     0.0813
+    ],
+    "daily_sharpe": 7.89,
+    "sharpe_ci95": [
+     2.88,
+     13.85
+    ],
+    "days_won_lost": [
+     51,
+     7
+    ],
+    "winning_matches": 0.806,
+    "max_drawdown": 233.42,
+    "peak_capital": 6533.18,
+    "profit_without_best_5_days": 952.86
+   },
+   "hedge after 5 min": {
+    "fills": 1506,
+    "matches": 325,
+    "days": 60,
+    "contracts": 85434,
+    "hedged_share": 0.891,
+    "locked_profit": 1512.9,
+    "cost": 41766.54,
+    "profit": 1882.83,
+    "profit_at_close": 1722.14,
+    "return": 0.0451,
+    "ci95": [
+     0.0096,
+     0.0809
+    ],
+    "daily_sharpe": 7.0,
+    "sharpe_ci95": [
+     2.21,
+     12.3
+    ],
+    "days_won_lost": [
+     50,
+     8
+    ],
+    "winning_matches": 0.797,
+    "max_drawdown": 246.75,
+    "peak_capital": 6375.82,
+    "profit_without_best_5_days": 723.15
+   },
+   "hedge 1 cent worse": {
+    "fills": 1511,
+    "matches": 325,
+    "days": 60,
+    "contracts": 87317,
+    "hedged_share": 0.922,
+    "locked_profit": 1111.59,
+    "cost": 42181.66,
+    "profit": 1125.74,
+    "profit_at_close": 1304.37,
+    "return": 0.0267,
+    "ci95": [
+     -0.0046,
+     0.0581
+    ],
+    "daily_sharpe": 5.15,
+    "sharpe_ci95": [
+     0.27,
+     10.76
+    ],
+    "days_won_lost": [
+     47,
+     11
+    ],
+    "winning_matches": 0.76,
+    "max_drawdown": 235.67,
+    "peak_capital": 6714.66,
+    "profit_without_best_5_days": 282.53
+   },
+   "hedge 2 cents worse": {
+    "fills": 1511,
+    "matches": 325,
+    "days": 60,
+    "contracts": 87317,
+    "hedged_share": 0.922,
+    "locked_profit": 306.94,
+    "cost": 42181.66,
+    "profit": 321.09,
+    "profit_at_close": 499.72,
+    "return": 0.0076,
+    "ci95": [
+     -0.0238,
+     0.039
+    ],
+    "daily_sharpe": 1.49,
+    "sharpe_ci95": [
+     -3.15,
+     6.93
+    ],
+    "days_won_lost": [
+     43,
+     15
+    ],
+    "winning_matches": 0.702,
+    "max_drawdown": 427.3,
+    "peak_capital": 6776.66,
+    "profit_without_best_5_days": -386.36
+   },
+   "a quarter of each trade": {
+    "fills": 1495,
+    "matches": 315,
+    "days": 60,
+    "contracts": 58080,
+    "hedged_share": 0.902,
+    "locked_profit": 1297.72,
+    "cost": 27851.37,
+    "profit": 1225.73,
+    "profit_at_close": 1432.34,
+    "return": 0.044,
+    "ci95": [
+     0.0055,
+     0.0822
+    ],
+    "daily_sharpe": 7.41,
+    "sharpe_ci95": [
+     2.09,
+     13.99
+    ],
+    "days_won_lost": [
+     51,
+     7
+    ],
+    "winning_matches": 0.829,
+    "max_drawdown": 223.56,
+    "peak_capital": 5112.65,
+    "profit_without_best_5_days": 604.47
+   },
+   "no fee on Polymarket": {
+    "fills": 1915,
+    "matches": 404,
+    "days": 60,
+    "contracts": 107621,
+    "hedged_share": 0.902,
+    "locked_profit": 2481.74,
+    "cost": 52698.25,
+    "profit": 1841.84,
+    "profit_at_close": 2633.82,
+    "return": 0.035,
+    "ci95": [
+     -0.0007,
+     0.068
+    ],
+    "daily_sharpe": 5.06,
+    "sharpe_ci95": [
+     0.18,
+     11.18
+    ],
+    "days_won_lost": [
+     48,
+     11
+    ],
+    "winning_matches": 0.762,
+    "max_drawdown": 331.08,
+    "peak_capital": 8216.47,
+    "profit_without_best_5_days": 596.12
+   },
+   "match limit 500": {
+    "fills": 1122,
+    "matches": 325,
+    "days": 60,
+    "contracts": 47292,
+    "hedged_share": 0.917,
+    "locked_profit": 1051.75,
+    "cost": 23523.95,
+    "profit": 659.84,
+    "profit_at_close": 1180.75,
+    "return": 0.028,
+    "ci95": [
+     -0.02,
+     0.0754
+    ],
+    "daily_sharpe": 3.67,
+    "sharpe_ci95": [
+     -1.19,
+     12.06
+    ],
+    "days_won_lost": [
+     50,
+     8
+    ],
+    "winning_matches": 0.828,
+    "max_drawdown": 232.86,
+    "peak_capital": 4320.85,
+    "profit_without_best_5_days": 156.69
+   },
+   "match limit 1000": {
+    "fills": 1291,
+    "matches": 325,
+    "days": 60,
+    "contracts": 65208,
+    "hedged_share": 0.915,
+    "locked_profit": 1506.4,
+    "cost": 31833.75,
+    "profit": 1455.88,
+    "profit_at_close": 1644.22,
+    "return": 0.0457,
+    "ci95": [
+     0.0056,
+     0.0852
+    ],
+    "daily_sharpe": 6.89,
+    "sharpe_ci95": [
+     1.86,
+     13.16
+    ],
+    "days_won_lost": [
+     51,
+     7
+    ],
+    "winning_matches": 0.831,
+    "max_drawdown": 232.86,
+    "peak_capital": 5169.64,
+    "profit_without_best_5_days": 628.1
+   },
+   "no stop after a move": {
+    "fills": 1590,
+    "matches": 326,
+    "days": 60,
+    "contracts": 93852,
+    "hedged_share": 0.914,
+    "locked_profit": 1983.21,
+    "cost": 44655.07,
+    "profit": 1776.62,
+    "profit_at_close": 1988.24,
+    "return": 0.0398,
+    "ci95": [
+     -0.0017,
+     0.081
+    ],
+    "daily_sharpe": 4.88,
+    "sharpe_ci95": [
+     0.33,
+     10.08
+    ],
+    "days_won_lost": [
+     50,
+     8
+    ],
+    "winning_matches": 0.822,
+    "max_drawdown": 354.46,
+    "peak_capital": 7663.74,
+    "profit_without_best_5_days": 380.12
+   },
+   "no match limit": {
+    "fills": 1696,
+    "matches": 325,
+    "days": 60,
+    "contracts": 108001,
+    "hedged_share": 0.923,
+    "locked_profit": 2523.21,
+    "cost": 52113.89,
+    "profit": 2525.37,
+    "profit_at_close": 2735.95,
+    "return": 0.0485,
+    "ci95": [
+     0.0196,
+     0.076
+    ],
+    "daily_sharpe": 9.49,
+    "sharpe_ci95": [
+     4.87,
+     14.15
+    ],
+    "days_won_lost": [
+     51,
+     7
+    ],
+    "winning_matches": 0.828,
+    "max_drawdown": 232.86,
+    "peak_capital": 10954.4,
+    "profit_without_best_5_days": 1337.39
+   }
+  }
+ }
+}
