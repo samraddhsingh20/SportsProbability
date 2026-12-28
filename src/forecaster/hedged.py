@@ -49,6 +49,7 @@ class Rule:
     cycle: float = 10.0
     feed_delay: float = 3.0
     hedge_delay: float = 2.0
+    hedge_slip: float = 0.0  # dollars lost against the printed price, for the stress test
     participation: float = 0.5
     max_unhedged: float = 500.0  # per contract
     max_match: float = 2000.0  # over all contracts of a match
@@ -109,6 +110,11 @@ class Position:
     def capital(self) -> float:
         """Cash tied up on both exchanges: selling an outcome costs $1 less its price."""
         return self.cost + self.hedged - self.received
+
+    @property
+    def locked(self) -> float:
+        """Profit of the hedged part alone, whatever the score."""
+        return self.received - self.cost * self.hedged / self.fill.count
 
     def profit(self, value: float) -> float:
         """If the outcome we bought is worth ``value``. A full hedge doesn't depend on it."""
@@ -210,7 +216,7 @@ def trade(contracts: Iterable[Contract], rule: Rule = RULE) -> list[Position]:
             size = min(left, float(np.floor(rule.participation * market.count[i]) - taken[i]))
             if size > 0.0:
                 price = float(market.price[i])
-                received += size * (price - fee(price, rule.taker_fee))
+                received += size * (price - rule.hedge_slip - fee(price, rule.taker_fee))
                 taken[i] += size
                 left -= size
             if left <= 0.0:
@@ -243,7 +249,7 @@ def peak_capital(positions: Sequence[Position]) -> float:
 
 def sharpe(daily: Array) -> float | None:
     """Yearly Sharpe ratio of daily dollars. Sport is played on every day of the year."""
-    if len(daily) < 20:
+    if len(daily) < 20 or np.ptp(daily) == 0.0:
         return None
     return round(float(daily.mean() / daily.std(ddof=1) * np.sqrt(365.0)), 2)
 
@@ -271,18 +277,25 @@ def summary(positions: Sequence[Position], resamples: int = 10_000) -> dict[str,
     capital = peak_capital(positions)
     low, high = np.percentile(draws[:, 0] / draws[:, 1], [2.5, 97.5])
     best = np.sort(daily)
+    again = [sharpe(rng.choice(daily, len(daily))) or 0.0 for _ in range(resamples)]
+    enough = sharpe(daily) is not None
     return {
         "fills": len(positions),
         "matches": len(by_match),
         "days": len(daily),
         "contracts": round(contracts),
         "hedged_share": round(sum(p.hedged for p in positions) / contracts, 3),
+        "locked_profit": round(sum(p.locked for p in positions), 2),
         "cost": round(float(cost.sum()), 2),
         "profit": round(float(profit.sum()), 2),
         "profit_at_close": round(float(close.sum()), 2),
         "return": round(float(profit.sum() / cost.sum()), 4),
         "ci95": [round(float(low), 4), round(float(high), 4)],
         "daily_sharpe": sharpe(daily),
+        "sharpe_ci95": [round(float(x), 2) for x in np.percentile(again, [2.5, 97.5])]
+        if enough
+        else None,
+        "days_won_lost": [int((daily > 0.0).sum()), int((daily < 0.0).sum())],
         "winning_matches": round(float((by_match[:, 0] > 0.0).mean()), 3),
         "max_drawdown": round(drawdown, 2),
         "peak_capital": round(capital, 2),
@@ -342,6 +355,10 @@ VARIANTS = {
     "every 30 s": {"cycle": 30.0},
     "every 60 s": {"cycle": 60.0},
     "hedge after 30 s": {"hedge_delay": 30.0},
+    "hedge after 5 min": {"hedge_delay": 300.0},
+    "hedge 1 cent worse": {"hedge_slip": 0.01},
+    "hedge 2 cents worse": {"hedge_slip": 0.02},
+    "a quarter of each trade": {"participation": 0.25},
     "no fee on Polymarket": {"taker_fee": 0.0},
     "match limit 500": {"max_match": 500.0},
     "match limit 1000": {"max_match": 1000.0},
@@ -358,11 +375,10 @@ def main() -> None:
     args = parser.parse_args()
     contracts = load(args.data, seen=args.part == "development")
     result: dict[str, Any] = {"rule": asdict(RULE), "chosen": report(contracts, RULE)}
-    if args.part == "development":
-        result["variants"] = {
-            name: summary(trade(contracts, replace(RULE, **change)))
-            for name, change in VARIANTS.items()
-        }
+    result["variants"] = {  # for the test these show how fragile the result is, not a new choice
+        name: summary(trade(contracts, replace(RULE, **change)))
+        for name, change in VARIANTS.items()
+    }
     done = json.loads(args.out.read_text()) if args.out.exists() else {}
     done["label"] = "replay on recorded prices, not live trading"
     done[args.part] = result

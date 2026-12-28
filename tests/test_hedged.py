@@ -121,6 +121,13 @@ def test_a_full_hedge_does_not_depend_on_the_score():
         50 * (0.50 - fee(0.50, 0.05) - position.fill.price - fee(position.fill.price, 0.0175))
     )
     assert position.profit(1.0) >= 50 * RULE.min_profit - 1e-9
+    assert position.locked == pytest.approx(position.profit(1.0))
+
+
+def test_a_worse_hedge_price_costs_exactly_that():
+    sale = [contract([(38_000, 0.40, 100, False)])]
+    good, bad = (trade(sale, replace(RULE, hedge_slip=x))[0].profit(1.0) for x in (0.0, 0.01))
+    assert good - bad == pytest.approx(0.50)
 
 
 def test_the_hedge_uses_later_sales_only_once():

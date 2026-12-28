@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sports-forecaster"
-version = "2.0.0"
+version = "2.1.0"
 description = "Market-implied football probabilities: overround removal, Dixon-Coles calibration and binary contract pricing"
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26", "scipy>=1.12", "requests>=2.31", "cryptography>=42"]

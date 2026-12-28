@@ -13,7 +13,8 @@ on 4 cores), `... test` (2 minutes) and `... retest` (1 minute).
 **Data:** Kalshi trades from the
 [kalshi-trades](https://huggingface.co/datasets/TrevorJS/kalshi-trades) set (CC-BY-4.0, revision
 `5c622baf`), which ends on 28 January 2026, and Polymarket trades from
-[Polymarket_data](https://huggingface.co/datasets/SII-WANGZJ/Polymarket_data) (MIT, tag `v2026-12-23`).
+[Polymarket_data](https://huggingface.co/datasets/SII-WANGZJ/Polymarket_data) (MIT, tag `v2026-12-23`,
+which has since been removed. The script now reads `v2026-12-24`).
 For the recorded run the raw files were downloaded with the same queries, before `fetch_exchange.py` was
 written. `pair_exchanges.py` produced the files that were used. Bookmakers' closing odds are the 2025/26 files
 of football-data.co.uk, read from a public mirror.
@@ -34,6 +35,25 @@ The clean test was started after commit `3f7ddde`. It first stopped with an erro
 price for total goals, before printing any result. The fix (the next commit) skips that match, which
 was not being traded anyway. The correction for wrong kick-off times came after the result was
 known, and lowered it.
+
+## Hedged quoting
+
+**Commands:** the first two scripts above, `python scripts/fetch_hedge.py` (about 15 minutes, keeps 940 MB),
+then `python -m forecaster.hedged development` and `... test` (one to two minutes each). Measured on 28 December
+2026 on the same kind of machine. The rule and the conditions for success were committed in `a730280`,
+before the test was run.
+
+| Number | How it is computed | Code |
+|---|---|---|
+| Our bid | Polymarket's last sale 3 seconds before the quote, less both fees and 4 cents, rounded down | `bids` |
+| Fills | Later sales on Kalshi strictly below our bid, half of each | `fills` |
+| Hedge | Later sales on Polymarket from 2 seconds after the fill, half of each, at their price less the fee | `trade` |
+| Return | Profit / (price + fee paid on Kalshi), by final score. What was not hedged wins or loses | `summary` |
+| Sharpe ratio | Mean / standard deviation of daily dollars, times the square root of 365. Profit counts on the day of the match, days without trades as zero. The interval resamples days | `sharpe` |
+| Cash tied up | Cost on Kalshi plus $1 less the price on Polymarket, until three hours after the start | `peak_capital` |
+
+After the test, `hedge_slip` was added for the stress test, and trades with equal times got a fixed order.
+Neither changed the rule. The first run gave $1,942 and the published one $1,930.
 
 ## Large study
 
