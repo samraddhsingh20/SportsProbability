@@ -271,7 +271,7 @@ def summary(positions: Sequence[Position], resamples: int = 10_000) -> dict[str,
         [by_match[rng.integers(0, len(by_match), len(by_match))].sum(0) for _ in range(resamples)]
     )
     day = np.array([int(p.fill.contract.start // 86400) for p in positions])
-    daily = np.bincount(day - day.min(), weights=profit)
+    daily: Array = np.bincount(day - day.min(), weights=profit).astype(np.float64)
     running = np.cumsum(daily)
     drawdown = float((np.maximum.accumulate(np.maximum(running, 0.0)) - running).max())
     capital = peak_capital(positions)
